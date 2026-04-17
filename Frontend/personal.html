@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welsu | Profile Setup</title>
+    <link rel="stylesheet" href="personal.css">
+</head>
+<body>
+
+<div class="app-container">
+    <header class="header">
+        <h2>Personal Details</h2>
+        <p class="subtitle">Let's get to know you better</p>
+    </header>
+
+    <form class="profile-form" id="profileForm">
+        <div class="form-group">
+            <label for="fullname">Full Name</label>
+            <input type="text" id="fullname" name="fullname" placeholder="John Doe" required>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group flex-1">
+                <label for="dob">Date of Birth</label>
+                <input type="date" id="dob" name="dob" required>
+            </div>
+
+            <div class="form-group flex-1">
+                <label for="gender">Gender</label>
+                <select id="gender" name="gender" required>
+                    <option value="" disabled selected>Select</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="bio">Bio / Interests</label>
+            <textarea id="bio" name="bio" rows="3" placeholder="Tell us a bit about yourself..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" name="phone" placeholder="+234..." required>
+        </div>
+
+        <button type="submit" class="btn-finish" id="submitBtn">Complete Setup</button>
+    </form>
+
+    <div id="success-overlay" class="overlay-hidden">
+        <div class="check-icon">✓</div>
+        <h3>All Set!</h3>
+        <p>Redirecting to dashboard...</p>
+    </div>
+</div>
+
+<script src="personal.js"></script>
+</body>
+</html>

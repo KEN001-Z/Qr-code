@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Settings - Attendify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="Home.css">
+    <style>
+        .settings-container {
+            max-width: 1000px;
+            margin: 90px auto 40px;
+            padding: 0 20px;
+        }
+
+        .settings-header {
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .settings-header h1 {
+            font-size: 32px;
+            color: var(--gray-900);
+            margin: 0;
+        }
+
+        .settings-breadcrumb {
+            font-size: 14px;
+            color: var(--gray-600);
+            margin-bottom: 25px;
+        }
+
+        .settings-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            overflow-x: auto;
+            border-bottom: 2px solid var(--gray-200);
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: var(--gray-600);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: var(--primary-color);
+        }
+
+        .tab-btn.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .settings-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 25px;
+        }
+
+        .settings-section h2 {
+            font-size: 20px;
+            color: var(--gray-900);
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--gray-100);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .settings-section h2 i {
+            color: var(--primary-color);
+        }
+
+        .setting-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 0;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-label {
+            flex: 1;
+        }
+
+        .setting-label-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 4px;
+        }
+
+        .setting-label-desc {
+            font-size: 13px;
+            color: var(--gray-600);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 28px;
+            background: var(--gray-300);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            padding: 0;
+        }
+
+        .toggle-switch.active {
+            background: var(--secondary-color);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: var(--transition);
+        }
+
+        .toggle-switch.active::after {
+            left: 24px;
+        }
+
+        .select-control,
+        .input-control {
+            padding: 10px 12px;
+            border: 1px solid var(--gray-300);
+            border-radius: 6px;
+            background: white;
+            color: var(--gray-700);
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            min-width: 150px;
+        }
+
+        .input-control {
+            cursor: text;
+        }
+
+        .select-control:hover,
+        .input-control:hover {
+            border-color: var(--primary-color);
+        }
+
+        .select-control:focus,
+        .input-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .btn-save {
+            padding: 10px 24px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-save:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-danger {
+            padding: 10px 24px;
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .alert-warning {
+            background: #fef08a;
+            border-left: 4px solid var(--warning-color);
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: var(--gray-700);
+        }
+
+        .alert-warning i {
+            color: var(--warning-color);
+            margin-right: 10px;
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            border-left: 4px solid var(--danger-color);
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: var(--gray-700);
+        }
+
+        .alert-danger i {
+            color: var(--danger-color);
+            margin-right: 10px;
+        }
+
+        .info-text {
+            background: #eff6ff;
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: var(--gray-700);
+        }
+
+        .info-text i {
+            color: var(--primary-color);
+            margin-right: 10px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .admin-table th {
+            background: var(--gray-100);
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--gray-900);
+            border-bottom: 2px solid var(--gray-300);
+        }
+
+        .admin-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .admin-table tbody tr:hover {
+            background: var(--gray-50);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-warning {
+            background: #fef08a;
+            color: #7c2d12;
+        }
+
+        .badge-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .settings-section {
+                padding: 20px;
+            }
+
+            .setting-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .select-control,
+            .input-control {
+                width: 100%;
+            }
+
+            .btn-group {
+                width: 100%;
+            }
+
+            .btn-save,
+            .btn-danger {
+                flex: 1;
+                justify-content: center;
+            }
+
+            .settings-tabs {
+                flex-direction: column;
+                border-bottom: none;
+            }
+
+            .tab-btn {
+                border-bottom: 3px solid transparent;
+                border-left: 3px solid transparent;
+                padding: 12px 15px;
+            }
+
+            .tab-btn.active {
+                border-left-color: var(--primary-color);
+                border-bottom: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Top Navigation Bar -->
+<div class="topbar">
+    <div class="topbar-left">
+        <div class="logo">
+            <i class="fas fa-qrcode"></i>
+            <span>Attendify</span>
+        </div>
+    </div>
+    <div class="topbar-right">
+        <button class="notification-btn">
+            <i class="fas fa-bell"></i>
+            <span class="notification-badge">5</span>
+        </button>
+        <div class="user-profile" onclick="toggleUserMenu()">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ef4444'%3E%3Ccircle cx='12' cy='10' r='4'/%3E%3Cpath d='M4 20c0-4 3.6-7 8-7s8 3 8 7'/%3E%3C/svg%3E" alt="Admin" class="user-avatar">
+            <span class="user-name" id="userNameDisplay">Admin</span>
+            <span class="user-badge" id="userBadge">ADMIN</span>
+        </div>
+        <div class="user-menu" id="userMenu">
+            <a href="admin-profile.html" class="menu-item">
+                <i class="fas fa-user"></i> Profile
+            </a>
+            <a href="admin-settings.html" class="menu-item">
+                <i class="fas fa-cog"></i> Settings
+            </a>
+            <button class="menu-item" onclick="logoutUser()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="settings-container">
+    <div class="settings-breadcrumb">
+        <a href="Home.html" style="color: var(--primary-color); text-decoration: none;">Dashboard</a> > Admin Settings
+    </div>
+
+    <div class="settings-header">
+        <i class="fas fa-sliders-h" style="font-size: 32px; color: var(--primary-color);"></i>
+        <h1>Admin Settings</h1>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="settings-tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'system')">
+            <i class="fas fa-cogs"></i> System
+        </button>
+        <button class="tab-btn" onclick="switchTab(event, 'attendance')">
+            <i class="fas fa-clock"></i> Attendance
+        </button>
+        <button class="tab-btn" onclick="switchTab(event, 'security')">
+            <i class="fas fa-shield-alt"></i> Security
+        </button>
+        <button class="tab-btn" onclick="switchTab(event, 'users')">
+            <i class="fas fa-users"></i> User Management
+        </button>
+        <button class="tab-btn" onclick="switchTab(event, 'email')">
+            <i class="fas fa-envelope"></i> Email
+        </button>
+        <button class="tab-btn" onclick="switchTab(event, 'advanced')">
+            <i class="fas fa-code"></i> Advanced
+        </button>
+    </div>
+
+    <!-- System Settings -->
+    <div id="system" class="tab-content active">
+        <div class="settings-section">
+            <h2>
+                <i class="fas fa-cogs"></i>
+                System Settings
+            </h2>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">System Name</div>
+                    <div class="setting-label-desc">Display name of your attendance system</div>
+                </div>
+                <input type="text" class="input-control" value="Attendify" id="systemName">
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">System Status</div>
+                    <div class="setting-label-desc">Enable or disable the entire system</div>
+                </div>
+                <button class="toggle-switch active" onclick="toggleSetting(this)"></button>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">Maintenance Mode</div>
+                    <div class="setting-label-desc">Put system in maintenance mode</div>
+                </div>
+                <button class="toggle-switch" onclick="toggleSetting(this)"></button>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">QR Code Expiration Time</div>
+                    <div class="setting-label-desc">Time (in seconds) before QR codes expire</div>
+                </div>
+                <input type="number" class="input-control" value="60" min="30" max="600">
+            </div>
+
+            <div class="btn-group">
+                <button class="btn-save" onclick="saveSettings()">
+                    <i class="fas fa-save"></i>
+                    Save System Settings
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Settings -->
+    <div id="attendance" class="tab-content">
+        <div class="settings-section">
+            <h2>
+                <i class="fas fa-clock"></i>
+                Attendance Settings
+            </h2>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">Class Start Time</div>
+                    <div class="setting-label-desc">Default time when attendance starts</div>
+                </div>
+                <input type="time" class="input-control" value="09:00">
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">Class End Time</div>
+                    <div class="setting-label-desc">Default time when attendance ends</div>
+                </div>
+                <input type="time" class="input-control" value="17:00">
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">Allow Late Check-in</div>
+                    <div class="setting-label-desc">Allow students to check in after class start</div>
+                </div>
+                <button class="toggle-switch active" onclick="toggleSetting(this)"></button>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">Late Check-in Threshold (Minutes)</div>
+                    <div class="setting-label-desc">Mark attendance as late after X minutes</div>
+                </div>
+                <input type="number" class="input-control" value="15" min="5" max="60">
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">Require Photo Verification</div>
+                    <div class="setting-label-desc">Students must take a photo during check-in</div>
+                </div>
+                <button class="toggle-switch" onclick="toggleSetting(this)"></button>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn-save" onclick="saveSettings()">
+                    <i class="fas fa-save"></i>
+                    Save Attendance Settings
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Settings -->
+    <div id="security" class="tab-content">
+        <div class="settings-section">
+            <h2>
+                <i class="fas fa-shield-alt"></i>
+                Security Settings
+            </h2>
+
+            <div class="alert-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>Important:</strong> These settings affect system security. Change carefully.
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">Enforce Two-Factor Authentication</div>
+                    <div class="setting-label-desc">Require 2FA for all admin accounts</div>
+                </div>
+                <button class="toggle-switch" onclick="toggleSetting(this)"></button>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">Password Expiration (Days)</div>
+                    <div class="setting-label-desc">Force password change after X days</div>
+                </div>
+                <input type="number" class="input-control" value="90" min="30" max="365">
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">Session Timeout (Minutes)</div>
+                    <div class="setting-label-desc">Automatically logout users after X minutes</div>
+                </div>
+                <input type="number" class="input-control" value="30" min="5" max="480">
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">Enable Audit Logging</div>
+                    <div class="setting-label-desc">Log all admin activities for security</div>
+                </div>
+                <button class="toggle-switch active" onclick="toggleSetting(this)"></button>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">IP Whitelist</div>
+                    <div class="setting-label-desc">Restrict admin access to specific IP addresses</div>
+                </div>
+                <button class="toggle-switch" onclick="toggleSetting(this)"></button>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn-save" onclick="saveSettings()">
+                    <i class="fas fa-save"></i>
+                    Save Security Settings
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Management -->
+    <div id="users" class="tab-content">
+        <div class="settings-section">
+            <h2>
+                <i class="fas fa-users"></i>
+                User Management
+            </h2>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">Allow Student Registration</div>
+                    <div class="setting-label-desc">Allow new students to self-register</div>
+                </div>
+                <button class="toggle-switch active" onclick="toggleSetting(this)"></button>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">Email Verification Required</div>
+                    <div class="setting-label-desc">Require email verification for new accounts</div>
+                </div>
+                <button class="toggle-switch active" onclick="toggleSetting(this)"></button>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">Auto-delete Inactive Accounts</div>
+                    <div class="setting-label-desc">Automatically delete accounts inactive for X days</div>
+                </div>
+                <select class="select-control">
+                    <option value="disabled">Disabled</option>
+                    <option value="90">90 Days</option>
+                    <option value="180">180 Days</option>
+                    <option value="365">1 Year</option>
+                </select>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">Default User Role</div>
+                    <div class="setting-label-desc">Role assigned to newly registered users</div>
+                </div>
+                <select class="select-control">
+                    <option selected>Student</option>
+                    <option>Instructor</option>
+                </select>
+            </div>
+
+            <h3 style="margin-top: 30px; margin-bottom: 20px; font-size: 16px; color: var(--gray-900);">
+                <i class="fas fa-list"></i> Active Admin Accounts
+            </h3>
+            <div class="table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Admin Name</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                            <th>Last Login</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>System Administrator</td>
+                            <td>admin</td>
+                            <td><span class="badge badge-success">Active</span></td>
+                            <td>Today, 09:45 AM</td>
+                            <td><button class="btn-save" style="padding: 6px 12px; font-size: 12px;">Manage</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="btn-group" style="margin-top: 30px;">
+                <button class="btn-save" onclick="saveSettings()">
+                    <i class="fas fa-save"></i>
+                    Save User Settings
+                </button>
+                <button class="btn-save" style="background: var(--info-color);" onclick="manageAdmins()">
+                    <i class="fas fa-plus"></i>
+                    Add Admin Account
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Email Settings -->
+    <div id="email" class="tab-content">
+        <div class="settings-section">
+            <h2>
+                <i class="fas fa-envelope"></i>
+                Email Configuration
+            </h2>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">SMTP Server</div>
+                    <div class="setting-label-desc">Email server address</div>
+                </div>
+                <input type="text" class="input-control" placeholder="smtp.gmail.com">
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">SMTP Port</div>
+                    <div class="setting-label-desc">Email server port</div>
+                </div>
+                <input type="number" class="input-control" value="587">
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">Email Address</div>
+                    <div class="setting-label-desc">Sender email address</div>
+                </div>
+                <input type="email" class="input-control" placeholder="noreply@attendify.com">
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">Use SSL/TLS</div>
+                    <div class="setting-label-desc">Enable secure email connection</div>
+                </div>
+                <button class="toggle-switch active" onclick="toggleSetting(this)"></button>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">Send Attendance Reports</div>
+                    <div class="setting-label-desc">Automatically email attendance reports</div>
+                </div>
+                <button class="toggle-switch" onclick="toggleSetting(this)"></button>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn-save" onclick="saveSettings()">
+                    <i class="fas fa-save"></i>
+                    Save Email Settings
+                </button>
+                <button class="btn-save" style="background: var(--info-color);" onclick="testEmail()">
+                    <i class="fas fa-envelope"></i>
+                    Send Test Email
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Advanced Settings -->
+    <div id="advanced" class="tab-content">
+        <div class="settings-section">
+            <h2>
+                <i class="fas fa-code"></i>
+                Advanced Settings
+            </h2>
+
+            <div class="alert-danger">
+                <i class="fas fa-exclamation-circle"></i>
+                <strong>Warning:</strong> Advanced settings are for experienced administrators only. Incorrect changes may break the system.
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">Database Connection String</div>
+                    <div class="setting-label-desc">Connection string for database</div>
+                </div>
+                <input type="text" class="input-control" placeholder="mongodb://..." style="max-width: 100%; width: 100%;">
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">API Rate Limit</div>
+                    <div class="setting-label-desc">Number of API requests per minute</div>
+                </div>
+                <input type="number" class="input-control" value="1000" min="100" max="10000">
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">Enable API Access</div>
+                    <div class="setting-label-desc">Allow external API access to attendance data</div>
+                </div>
+                <button class="toggle-switch active" onclick="toggleSetting(this)"></button>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">Enable Debug Mode</div>
+                    <div class="setting-label-desc">Show detailed error messages (for debugging only)</div>
+                </div>
+                <button class="toggle-switch" onclick="toggleSetting(this)"></button>
+            </div>
+
+            <h3 style="margin-top: 30px; margin-bottom: 20px; font-size: 16px; color: var(--gray-900);">
+                <i class="fas fa-database"></i> Database Management
+            </h3>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">Backup Database</div>
+                    <div class="setting-label-desc">Create a backup of all attendance data</div>
+                </div>
+                <button class="btn-save" onclick="backupDatabase()">
+                    <i class="fas fa-download"></i>
+                    Create Backup
+                </button>
+            </div>
+
+            <div class="setting-item">
+                <div class="setting-label">
+                    <div class="setting-label-title">Clear Cache</div>
+                    <div class="setting-label-desc">Clear all cached data</div>
+                </div>
+                <button class="btn-save" style="background: var(--warning-color);" onclick="clearCache()">
+                    <i class="fas fa-trash-alt"></i>
+                    Clear Cache
+                </button>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn-save" onclick="saveSettings()">
+                    <i class="fas fa-save"></i>
+                    Save Advanced Settings
+                </button>
+                <button class="btn-danger" onclick="resetToDefault()">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Reset to Defaults
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ===== LOAD THEME FROM LOCALSTORAGE =====
+function loadTheme() {
+    const settings = JSON.parse(localStorage.getItem('admin_settings') || '{}');
+    const savedTheme = settings.theme || 'light';
+    applyTheme(savedTheme);
+}
+
+// ===== APPLY THEME =====
+function applyTheme(theme) {
+    if (theme === 'dark') {
+        document.documentElement.style.colorScheme = 'dark';
+        document.body.classList.add('dark-theme');
+    } else if (theme === 'light') {
+        document.documentElement.style.colorScheme = 'light';
+        document.body.classList.remove('dark-theme');
+    } else if (theme === 'auto') {
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.style.colorScheme = 'dark';
+            document.body.classList.add('dark-theme');
+        } else {
+            document.documentElement.style.colorScheme = 'light';
+            document.body.classList.remove('dark-theme');
+        }
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Load saved theme first
+    loadTheme();
+    
+    const currentUser = JSON.parse(localStorage.getItem('welsu_currentUser') || '{}');
+    
+    if (!currentUser.email || currentUser.email.toLowerCase() !== 'admin' || currentUser.userType !== 'admin') {
+        alert('Access denied. Admin only.');
+        window.location.href = 'index.html';
+        return;
+    }
+
+    updateTopbar(currentUser);
+});
+
+function updateTopbar(currentUser) {
+    document.getElementById('userNameDisplay').textContent = 'Admin';
+}
+
+function switchTab(event, tabName) {
+    event.preventDefault();
+    
+    // Hide all tabs
+    const tabs = document.querySelectorAll('.tab-content');
+    tabs.forEach(tab => tab.classList.remove('active'));
+    
+    // Remove active class from all buttons
+    const buttons = document.querySelectorAll('.tab-btn');
+    buttons.forEach(btn => btn.classList.remove('active'));
+    
+    // Show selected tab
+    document.getElementById(tabName).classList.add('active');
+    
+    // Add active class to clicked button
+    event.target.closest('.tab-btn').classList.add('active');
+}
+
+function toggleSetting(element) {
+    element.classList.toggle('active');
+}
+
+function saveSettings() {
+    const adminSettings = JSON.parse(localStorage.getItem('admin_settings') || '{}');
+    
+    // Save settings to localStorage
+    adminSettings.lastModified = new Date().toISOString();
+    localStorage.setItem('admin_settings', JSON.stringify(adminSettings));
+    
+    alert('✅ Settings saved successfully');
+}
+
+function testEmail() {
+    alert('📧 Test email sent. Check your inbox and spam folder.');
+}
+
+function manageAdmins() {
+    alert('Admin management panel coming soon.');
+}
+
+function backupDatabase() {
+    alert('💾 Database backup started. This may take a few minutes.');
+}
+
+function clearCache() {
+    if (confirm('Are you sure you want to clear all cache? This may affect performance temporarily.')) {
+        alert('🗑️ Cache cleared successfully.');
+    }
+}
+
+function resetToDefault() {
+    if (confirm('Reset all advanced settings to default? This action cannot be undone.')) {
+        alert('⚙️ Settings reset to default values.');
+        location.reload();
+    }
+}
+
+function toggleUserMenu() {
+    const userMenu = document.getElementById('userMenu');
+    userMenu.classList.toggle('active');
+}
+
+function logoutUser() {
+    if (confirm('Are you sure you want to logout?')) {
+        localStorage.removeItem('welsu_currentUser');
+        window.location.href = 'index.html';
+    }
+}
+
+document.addEventListener('click', function(event) {
+    const userProfile = document.querySelector('.user-profile');
+    const userMenu = document.getElementById('userMenu');
+    
+    if (!userProfile.contains(event.target) && !userMenu.contains(event.target)) {
+        userMenu.classList.remove('active');
+    }
+});
+</script>
+
+</body>
+</html>

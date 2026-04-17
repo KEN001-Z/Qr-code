@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Admin - Attendify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="contact-admin.css">
+</head>
+<body>
+
+<!-- Sidebar Navigation -->
+<div id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+        <i class="fas fa-times close-btn" onclick="toggleMenu()"></i>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="student.html" class="nav-link">
+            <i class="fas fa-chart-line"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="student.html#my-attendance" class="nav-link">
+            <i class="fas fa-clipboard-check"></i>
+            <span>My Attendance</span>
+        </a>
+        <a href="student.html#schedule" class="nav-link">
+            <i class="fas fa-calendar"></i>
+            <span>Schedule</span>
+        </a>
+        <a href="student.html#activities" class="nav-link">
+            <i class="fas fa-bell"></i>
+            <span>Activities</span>
+        </a>
+        <a href="student-profile.html" class="nav-link">
+            <i class="fas fa-user-circle"></i>
+            <span>Profile</span>
+        </a>
+        <a href="#" class="nav-link active">
+            <i class="fas fa-headset"></i>
+            <span>Contact Admin</span>
+        </a>
+    </nav>
+</div>
+
+<!-- Top Navigation Bar -->
+<div class="topbar">
+    <div class="topbar-left">
+        <span class="menu-btn" onclick="toggleMenu()">
+            <i class="fas fa-bars"></i>
+        </span>
+        <div class="logo">
+            <i class="fas fa-qrcode"></i>
+            <span>Attendify</span>
+        </div>
+    </div>
+    <div class="topbar-right">
+        <button class="notification-btn">
+            <i class="fas fa-bell"></i>
+            <span class="notification-badge">2</span>
+        </button>
+        <div class="user-profile" onclick="toggleUserMenu()">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232563eb'%3E%3Ccircle cx='12' cy='10' r='4'/%3E%3Cpath d='M4 20c0-4 3.6-7 8-7s8 3 8 7'/%3E%3C/svg%3E" alt="User" class="user-avatar">
+            <span class="user-name" id="userNameDisplay">Student</span>
+            <span class="user-badge">STUDENT</span>
+        </div>
+        <div class="user-menu" id="userMenu">
+            <a href="student-profile.html" class="menu-item">
+                <i class="fas fa-user"></i> Profile
+            </a>
+            <a href="student-settings.html" class="menu-item">
+                <i class="fas fa-cog"></i> Settings
+            </a>
+            <button class="menu-item" onclick="logoutUser()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Area -->
+<main class="main-content">
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="header-content">
+            <h1>Contact Administration</h1>
+            <p>Have concerns or feedback? Get in touch with our admin team</p>
+        </div>
+    </section>
+
+    <!-- Content Container -->
+    <div class="contact-container">
+
+        <!-- Contact Form Section -->
+        <section class="contact-form-section">
+            <div class="form-card">
+                <h2 class="form-title">
+                    <i class="fas fa-envelope"></i>
+                    Send a Complaint or Message
+                </h2>
+                <p class="form-subtitle">We're here to help. Please share your concerns with us.</p>
+
+                <!-- Success Message -->
+                <div id="successMessage" class="alert alert-success" style="display: none;">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <strong>Message Sent Successfully!</strong>
+                        <p>Thank you for contacting us. We'll review your message and get back to you soon.</p>
+                    </div>
+                    <button onclick="this.parentElement.style.display='none';" class="alert-close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <!-- Error Message -->
+                <div id="errorMessage" class="alert alert-danger" style="display: none;">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <div>
+                        <strong>Error Sending Message</strong>
+                        <p id="errorText">Please fill in all required fields.</p>
+                    </div>
+                    <button onclick="this.parentElement.style.display='none';" class="alert-close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <form id="contactForm" class="contact-form">
+                    <!-- Student Name -->
+                    <div class="form-group">
+                        <label for="studentName" class="form-label">
+                            <i class="fas fa-user"></i> Full Name
+                        </label>
+                        <input 
+                            type="text" 
+                            id="studentName" 
+                            name="studentName" 
+                            class="form-input" 
+                            placeholder="Enter your full name"
+                            required
+                        >
+                        <span class="form-error" id="nameError"></span>
+                    </div>
+
+                    <!-- Student ID -->
+                    <div class="form-group">
+                        <label for="studentId" class="form-label">
+                            <i class="fas fa-id-card"></i> Student ID
+                        </label>
+                        <input 
+                            type="text" 
+                            id="studentId" 
+                            name="studentId" 
+                            class="form-input" 
+                            placeholder="Your student ID number"
+                            required
+                        >
+                        <span class="form-error" id="idError"></span>
+                    </div>
+
+                    <!-- Email Address -->
+                    <div class="form-group">
+                        <label for="emailAddress" class="form-label">
+                            <i class="fas fa-envelope"></i> Email Address
+                        </label>
+                        <input 
+                            type="email" 
+                            id="emailAddress" 
+                            name="emailAddress" 
+                            class="form-input" 
+                            placeholder="your.email@university.edu"
+                            required
+                        >
+                        <span class="form-error" id="emailError"></span>
+                    </div>
+
+                    <!-- Category -->
+                    <div class="form-group">
+                        <label for="category" class="form-label">
+                            <i class="fas fa-list"></i> Issue Category
+                        </label>
+                        <select id="category" name="category" class="form-input" required>
+                            <option value="">Select a category...</option>
+                            <option value="attendance">Attendance Issue</option>
+                            <option value="complaint">General Complaint</option>
+                            <option value="technical">Technical Issue</option>
+                            <option value="feedback">Feedback</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <span class="form-error" id="categoryError"></span>
+                    </div>
+
+                    <!-- Priority Level -->
+                    <div class="form-group">
+                        <label for="priority" class="form-label">
+                            <i class="fas fa-exclamation-triangle"></i> Priority Level
+                        </label>
+                        <select id="priority" name="priority" class="form-input" required>
+                            <option value="">Select priority...</option>
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                        <span class="form-error" id="priorityError"></span>
+                    </div>
+
+                    <!-- Subject -->
+                    <div class="form-group">
+                        <label for="subject" class="form-label">
+                            <i class="fas fa-heading"></i> Subject
+                        </label>
+                        <input 
+                            type="text" 
+                            id="subject" 
+                            name="subject" 
+                            class="form-input" 
+                            placeholder="Brief subject of your message"
+                            required
+                        >
+                        <span class="form-error" id="subjectError"></span>
+                    </div>
+
+                    <!-- Message -->
+                    <div class="form-group">
+                        <label for="message" class="form-label">
+                            <i class="fas fa-message"></i> Detailed Message
+                        </label>
+                        <textarea 
+                            id="message" 
+                            name="message" 
+                            class="form-textarea" 
+                            placeholder="Please describe your complaint or concern in detail..."
+                            rows="6"
+                            required
+                        ></textarea>
+                        <span class="form-error" id="messageError"></span>
+                        <div class="char-count">
+                            <span id="charCount">0</span>/500 characters
+                        </div>
+                    </div>
+
+                    <!-- Attachment -->
+                    <div class="form-group">
+                        <label for="attachment" class="form-label">
+                            <i class="fas fa-paperclip"></i> Attachment (Optional)
+                        </label>
+                        <div class="file-input-wrapper">
+                            <input 
+                                type="file" 
+                                id="attachment" 
+                                name="attachment" 
+                                class="file-input"
+                                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                            >
+                            <label for="attachment" class="file-label">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span>Click to upload or drag file here</span>
+                                <small>Max 5MB (PDF, DOC, DOCX, JPG, PNG)</small>
+                            </label>
+                        </div>
+                        <div id="fileName" class="file-name"></div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-primary btn-large">
+                        <i class="fas fa-paper-plane"></i>
+                        Send Message
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Admin Contact Information Section -->
+        <section class="admin-info-section">
+            <!-- Quick Contact Card -->
+            <div class="info-card info-card-primary">
+                <div class="info-card-icon">
+                    <i class="fas fa-phone"></i>
+                </div>
+                <div class="info-card-content">
+                    <h3>Call the Admin</h3>
+                    <p class="info-label">Direct Phone Number</p>
+                    <p class="info-value phone-number">
+                        <a href="tel:+1234567890">+1 (234) 567-890</a>
+                    </p>
+                    <p class="info-description">
+                        Available Monday to Friday, 9:00 AM - 5:00 PM
+                    </p>
+                </div>
+            </div>
+
+            <!-- Email Contact Card -->
+            <div class="info-card">
+                <div class="info-card-icon">
+                    <i class="fas fa-at"></i>
+                </div>
+                <div class="info-card-content">
+                    <h3>Email Support</h3>
+                    <p class="info-label">Admin Email</p>
+                    <p class="info-value">
+                        <a href="mailto:admin@university.edu">admin@university.edu</a>
+                    </p>
+                    <p class="info-description">
+                        We'll respond within 24 hours
+                    </p>
+                </div>
+            </div>
+
+            <!-- Office Location Card -->
+            <div class="info-card">
+                <div class="info-card-icon">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <div class="info-card-content">
+                    <h3>Visit Us</h3>
+                    <p class="info-label">Office Location</p>
+                    <p class="info-value">
+                        Main Building, Room 101
+                    </p>
+                    <p class="info-description">
+                        Building A, Campus Gateway
+                    </p>
+                </div>
+            </div>
+
+            <!-- Response Time Card -->
+            <div class="info-card">
+                <div class="info-card-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="info-card-content">
+                    <h3>Response Time</h3>
+                    <p class="info-label">Expected Response</p>
+                    <p class="info-value">24 - 48 Hours</p>
+                    <p class="info-description">
+                        Urgent matters may be prioritized
+                    </p>
+                </div>
+            </div>
+
+            <!-- Frequently Asked Section -->
+            <div class="faq-section">
+                <h3 class="section-subtitle">Frequently Asked Questions</h3>
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFAQ(this)">
+                        <span>What should I do if I have an urgent issue?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <p>For urgent matters, please call the admin directly at +1 (234) 567-890. Urgent complaints submitted through this form will also be prioritized.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFAQ(this)">
+                        <span>How long will it take to get a response?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Standard responses take 24-48 hours. Urgent complaints may receive a response within 24 hours. Critical issues are reviewed immediately.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFAQ(this)">
+                        <span>Can I attach files to my complaint?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Yes, you can attach supporting documents (PDF, Word, or image files up to 5MB) to help explain your complaint better.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFAQ(this)">
+                        <span>Is my complaint information private?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Yes, all submissions are confidential and handled with privacy. Only authorized personnel will review your complaint.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+</main>
+
+<script src="contact-admin.js"></script>
+
+</body>
+</html>

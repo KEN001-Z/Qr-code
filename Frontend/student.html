@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Attendify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="student-styles.css">
+</head>
+
+<body>
+
+<!-- Sidebar Navigation -->
+<div id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+        <i class="fas fa-times close-btn" onclick="toggleMenu()"></i>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="#dashboard" class="nav-link active">
+            <i class="fas fa-chart-line"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="#my-attendance" class="nav-link">
+            <i class="fas fa-clipboard-check"></i>
+            <span>My Attendance</span>
+        </a>
+        <a href="#schedule" class="nav-link">
+            <i class="fas fa-calendar"></i>
+            <span>Schedule</span>
+        </a>
+        <a href="#activities" class="nav-link">
+            <i class="fas fa-bell"></i>
+            <span>Activities</span>
+        </a>
+        <a href="#profile" class="nav-link">
+            <i class="fas fa-user-circle"></i>
+            <span>Profile</span>
+        </a>
+        <a href="contact-admin.html" class="nav-link">
+            <i class="fas fa-headset"></i>
+            <span>Contact Admin</span>
+        </a>
+    </nav>
+</div>
+
+<!-- Top Navigation Bar -->
+<div class="topbar">
+    <div class="topbar-left">
+        <span class="menu-btn" onclick="toggleMenu()">
+            <i class="fas fa-bars"></i>
+        </span>
+        <div class="logo">
+            <i class="fas fa-qrcode"></i>
+            <span>Attendify</span>
+        </div>
+    </div>
+    <div class="topbar-right">
+        <button class="notification-btn">
+            <i class="fas fa-bell"></i>
+            <span class="notification-badge">2</span>
+        </button>
+        <div class="user-profile" onclick="toggleUserMenu()">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232563eb'%3E%3Ccircle cx='12' cy='10' r='4'/%3E%3Cpath d='M4 20c0-4 3.6-7 8-7s8 3 8 7'/%3E%3C/svg%3E" alt="User" class="user-avatar">
+            <span class="user-name" id="userNameDisplay">Student</span>
+            <span class="user-badge">STUDENT</span>
+        </div>
+        <div class="user-menu" id="userMenu">
+            <a href="student-profile.html" class="menu-item">
+                <i class="fas fa-user"></i> Profile
+            </a>
+            <a href="student-settings.html" class="menu-item">
+                <i class="fas fa-cog"></i> Settings
+            </a>
+            <button class="menu-item" onclick="logoutUser()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Area -->
+<main class="main-content">
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Welcome to Your Dashboard</h1>
+            <p>Track your attendance and manage your schedule</p>
+            <button class="btn btn-primary" id="checkInBtn">Check In Now</button>
+        </div>
+    </section>
+
+    <!-- Attendance Overview -->
+    <section class="stats-container">
+        <h2 class="section-title">Your Attendance Overview</h2>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon total">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Classes Attended</h3>
+                    <p class="stat-number">38</p>
+                    <span class="stat-change">Out of 45 total</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon present">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Attendance Rate</h3>
+                    <p class="stat-number">84.4%</p>
+                    <span class="stat-change">Excellent performance</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon late">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Late Arrivals</h3>
+                    <p class="stat-number">2</p>
+                    <span class="stat-change">This semester</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon warning">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Absences</h3>
+                    <p class="stat-number">7</p>
+                    <span class="stat-change">15.6% absence rate</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Actions (Student Only) -->
+    <section class="quick-actions">
+        <h2 class="section-title">Quick Actions</h2>
+        <div class="actions-grid">
+            <button class="action-btn" onclick="window.location.href='qr-scanner.html'">
+                <i class="fas fa-qrcode"></i>
+                <span>Scan QR Code</span>
+            </button>
+            <button class="action-btn" onclick="downloadReport()">
+                <i class="fas fa-file-pdf"></i>
+                <span>Download Report</span>
+            </button>
+            <button class="action-btn" onclick="contactAdmin()">
+                <i class="fas fa-envelope"></i>
+                <span>Contact Admin</span>
+            </button>
+            <button class="action-btn" onclick="window.location.href='student-settings.html'">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- Recent Attendance -->
+    <section class="activity-section">
+        <div class="activity-header">
+            <h2 class="section-title">Recent Attendance</h2>
+            <a href="#" class="view-all">View All</a>
+        </div>
+        <div class="activity-list">
+            <div class="activity-item">
+                <div class="activity-icon success">
+                    <i class="fas fa-check"></i>
+                </div>
+                <div class="activity-info">
+                    <h4>You were marked present</h4>
+                    <p>Mathematics Class</p>
+                    <span class="activity-time">Today at 9:00 AM</span>
+                </div>
+            </div>
+
+            <div class="activity-item">
+                <div class="activity-icon success">
+                    <i class="fas fa-check"></i>
+                </div>
+                <div class="activity-info">
+                    <h4>You were marked present</h4>
+                    <p>English Literature Class</p>
+                    <span class="activity-time">Today at 11:30 AM</span>
+                </div>
+            </div>
+
+            <div class="activity-item">
+                <div class="activity-icon warning">
+                    <i class="fas fa-exclamation"></i>
+                </div>
+                <div class="activity-info">
+                    <h4>You arrived late</h4>
+                    <p>Physics Class</p>
+                    <span class="activity-time">Yesterday at 10:15 AM</span>
+                </div>
+            </div>
+
+            <div class="activity-item">
+                <div class="activity-icon success">
+                    <i class="fas fa-check"></i>
+                </div>
+                <div class="activity-info">
+                    <h4>You were marked present</h4>
+                    <p>Chemistry Lab</p>
+                    <span class="activity-time">2 days ago at 1:00 PM</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Announcements -->
+    <section class="announcements-section">
+        <h2 class="section-title">Announcements</h2>
+        <div class="announcements-list">
+            <div class="announcement-card">
+                <div class="announcement-badge">Important</div>
+                <h3>Attendance Policy Update</h3>
+                <p>New attendance policies are in effect from this semester. Please review the updated guidelines.</p>
+                <span class="announcement-date">Posted: 10 Apr 2024</span>
+            </div>
+
+            <div class="announcement-card">
+                <div class="announcement-badge secondary">Notice</div>
+                <h3>Semester Exam Schedule</h3>
+                <p>The final semester exams will be held from May 15 to May 28. Attendance is mandatory.</p>
+                <span class="announcement-date">Posted: 5 Apr 2024</span>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+    <p>&copy; 2024 Attendify. All rights reserved.</p>
+    <p>Designed with <i class="fas fa-heart"></i> for better attendance management</p>
+</footer>
+
+<script>
+// ===== LOAD THEME FROM LOCALSTORAGE =====
+function loadTheme() {
+    const settings = JSON.parse(localStorage.getItem('student_settings') || '{}');
+    const savedTheme = settings.theme || 'light';
+    applyTheme(savedTheme);
+}
+
+// ===== APPLY THEME =====
+function applyTheme(theme) {
+    if (theme === 'dark') {
+        document.documentElement.style.colorScheme = 'dark';
+        document.body.classList.add('dark-theme');
+    } else if (theme === 'light') {
+        document.documentElement.style.colorScheme = 'light';
+        document.body.classList.remove('dark-theme');
+    } else if (theme === 'auto') {
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.style.colorScheme = 'dark';
+            document.body.classList.add('dark-theme');
+        } else {
+            document.documentElement.style.colorScheme = 'light';
+            document.body.classList.remove('dark-theme');
+        }
+    }
+}
+
+// ===== USER AUTHENTICATION CHECK =====
+document.addEventListener('DOMContentLoaded', function() {
+    // Load saved theme first
+    loadTheme();
+    
+    // Check if user is logged in
+    const currentUser = JSON.parse(localStorage.getItem('welsu_currentUser'));
+    
+    if (!currentUser || !currentUser.email) {
+        alert('You must be logged in to access this page');
+        window.location.href = 'index.html';
+        return;
+    }
+
+    // Verify it's a student (not admin)
+    if (currentUser.userType === 'admin') {
+        alert('This page is for students only. Redirecting to admin dashboard...');
+        window.location.href = '../Home.html';
+        return;
+    }
+
+    // Get student's full name from profile
+    const userProfiles = JSON.parse(localStorage.getItem('welsu_profiles')) || {};
+    const studentProfile = userProfiles[currentUser.email.toLowerCase()];
+    const fullName = studentProfile ? studentProfile.fullname : 'Student';
+    
+    const userNameDisplay = document.getElementById('userNameDisplay');
+    userNameDisplay.textContent = fullName;
+
+    // Add active state to current nav link
+    const navLinks = document.querySelectorAll('.nav-link');
+    navLinks.forEach(link => {
+        if (link.getAttribute('href') === '#dashboard') {
+            link.classList.add('active');
+        }
+    });
+});
+
+// ===== USER MENU TOGGLE =====
+function toggleUserMenu() {
+    const userMenu = document.getElementById('userMenu');
+    userMenu.classList.toggle('active');
+}
+
+// Close user menu when clicking outside
+document.addEventListener('click', function(event) {
+    const userProfile = document.querySelector('.user-profile');
+    const userMenu = document.getElementById('userMenu');
+    
+    if (userProfile && !userProfile.contains(event.target) && userMenu && !userMenu.contains(event.target)) {
+        userMenu.classList.remove('active');
+    }
+});
+
+// ===== LOGOUT FUNCTIONALITY =====
+function logoutUser() {
+    if (confirm('Are you sure you want to logout?')) {
+        localStorage.removeItem('welsu_currentUser');
+        alert('You have been logged out successfully');
+        window.location.href = 'index.html';
+    }
+}
+
+// ===== DOWNLOAD REPORT FUNCTIONALITY =====
+function downloadReport() {
+    const currentUser = JSON.parse(localStorage.getItem('welsu_currentUser') || '{}');
+    const userProfiles = JSON.parse(localStorage.getItem('welsu_profiles') || '{}');
+    const profile = userProfiles[currentUser.email.toLowerCase()] || {};
+    
+    alert('📄 Generating your attendance report...\n\nStudent: ' + profile.fullname + '\nEmail: ' + currentUser.email + '\n\nReport will be downloaded shortly.');
+}
+
+// ===== CONTACT ADMIN FUNCTIONALITY =====
+function contactAdmin() {
+    window.location.href = 'contact-admin.html';
+}
+
+// ===== SIDEBAR TOGGLE =====
+function toggleMenu() {
+    const sidebar = document.getElementById("sidebar");
+    sidebar.classList.toggle("active");
+}
+
+// Close sidebar when clicking outside
+document.addEventListener('click', function(event) {
+    const sidebar = document.getElementById("sidebar");
+    const menuBtn = document.querySelector(".menu-btn");
+    
+    if (sidebar && !sidebar.contains(event.target) && menuBtn && !menuBtn.contains(event.target)) {
+        sidebar.classList.remove("active");
+    }
+});
+
+// ===== SMOOTH SCROLL =====
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+            target.scrollIntoView({ behavior: 'smooth' });
+        }
+    });
+});
+
+// ===== NOTIFICATION HANDLER =====
+const notificationBtn = document.querySelector('.notification-btn');
+if (notificationBtn) {
+    notificationBtn.addEventListener('click', function() {
+        alert('You have 2 new notifications');
+    });
+}
+
+// ===== CHECK IN BUTTON =====
+const checkInBtn = document.getElementById('checkInBtn');
+if (checkInBtn) {
+    checkInBtn.addEventListener('click', function() {
+        window.location.href = 'qr-scanner.html';
+    });
+}
+
+// ===== STAT CARDS ANIMATION =====
+window.addEventListener('load', function() {
+    const cards = document.querySelectorAll('.stat-card');
+    cards.forEach((card, index) => {
+        setTimeout(() => {
+            card.classList.add('loaded');
+        }, index * 100);
+    });
+});
+</script>
+
+</body>
+</html>

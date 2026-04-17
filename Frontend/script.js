@@ -1,0 +1,206 @@
+document.addEventListener('DOMContentLoaded', () => {
+
+    // --- Helper Function: Show Loading on Button ---
+    const setButtonLoading = (button, isLoading) => {
+        if (isLoading) {
+            button.classList.add('btn-loading');
+            button.disabled = true;
+        } else {
+            button.classList.remove('btn-loading');
+            button.disabled = false;
+        }
+    };
+
+    // Initial loading timer - show splash screen then login
+    setTimeout(() => {
+        showScreen('login-screen');
+    }, 2000);
+
+    // --- SIGNUP LOGIC ---
+    const signupForm = document.getElementById('signupForm');
+
+    if (signupForm) {
+        signupForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const btn = document.getElementById('signupBtn') || signupForm.querySelector('button[type="submit"]');
+            const email = document.getElementById('s-email').value.trim();
+            const password = document.getElementById('s-password').value.trim();
+            const confirmPassword = document.getElementById('s-confirm').value.trim();
+
+            // Basic validation
+            if (!email || !password || !confirmPassword) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                alert('Passwords do not match');
+                return;
+            }
+
+            if (password.length < 6) {
+                alert('Password must be at least 6 characters');
+                return;
+            }
+
+            setButtonLoading(btn, true);
+
+            // Check if email already exists
+            let users = [];
+            try {
+                const savedUsers = localStorage.getItem('welsu_users');
+                users = savedUsers ? JSON.parse(savedUsers) : [];
+            } catch (error) {
+                console.error('Error reading users from localStorage:', error);
+                alert('Error accessing storage. Please try again.');
+                setButtonLoading(btn, false);
+                return;
+            }
+
+            if (users.find(u => u.email.toLowerCase() === email.toLowerCase())) {
+                alert('Email already registered. Please log in instead.');
+                setButtonLoading(btn, false);
+                return;
+            }
+
+            // Save user to localStorage
+            try {
+                users.push({ 
+                    email: email.toLowerCase(), 
+                    password: password, 
+                    createdAt: new Date().toISOString() 
+                });
+                localStorage.setItem('welsu_users', JSON.stringify(users));
+                console.log('Account created successfully:', email);
+                
+                // Save current logged in user as student by default
+                localStorage.setItem('welsu_currentUser', JSON.stringify({ 
+                    email: email.toLowerCase(),
+                    userType: 'student'
+                }));
+                
+                // Show success message
+                btn.textContent = 'Account Created! Redirecting...';
+
+                setTimeout(() => {
+                    // New users always go to personal page to complete profile
+                    window.location.href = 'personal.html';
+                }, 1500);
+            } catch (error) {
+                console.error('Error saving account:', error);
+                alert('Error creating account. Please check your browser storage settings.');
+                setButtonLoading(btn, false);
+            }
+        });
+    }
+
+    // --- LOGIN LOGIC ---
+    const loginForm = document.getElementById('loginForm');
+
+    if (loginForm) {
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const btn = document.getElementById('loginBtn') || loginForm.querySelector('button[type="submit"]');
+            setButtonLoading(btn, true);
+
+            const email = document.getElementById('l-email').value.trim();
+            const password = document.getElementById('l-password').value.trim();
+
+            // Basic validation
+            if (!email || !password) {
+                alert('Please fill in all fields');
+                setButtonLoading(btn, false);
+                return;
+            }
+
+            let users = [];
+            try {
+                const savedUsers = localStorage.getItem('welsu_users');
+                users = savedUsers ? JSON.parse(savedUsers) : [];
+                console.log('Registered users:', users);
+            } catch (error) {
+                console.error('Error reading users:', error);
+                alert('Error accessing storage. Please try again.');
+                setButtonLoading(btn, false);
+                return;
+            }
+
+            // Check if it's admin login
+            if (email.toLowerCase() === 'admin' && password === 'admin') {
+                console.log('Admin login successful');
+                // Save admin user
+                localStorage.setItem('welsu_currentUser', JSON.stringify({ email: 'admin', userType: 'admin' }));
+                btn.textContent = 'Admin Logged In! Redirecting...';
+
+                setTimeout(() => {
+                    window.location.href = 'Home.html';
+                }, 1500);
+                return;
+            }
+
+            // Check if email exists in registered student accounts
+            const emailExists = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+
+            setTimeout(() => {
+                if (!emailExists) {
+                    console.log('Login failed - email not registered');
+                    alert("Email not found! You don't have an account. Please sign up to create one.");
+                    setButtonLoading(btn, false);
+                    return;
+                }
+
+                // Email exists, now verify password
+                const user = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
+
+                if (user) {
+                    console.log('Login successful:', email);
+                    
+                    // Check if student has completed their profile
+                    const userProfiles = JSON.parse(localStorage.getItem('welsu_profiles')) || {};
+                    const profileCompleted = userProfiles[user.email.toLowerCase()];
+                    
+                    // Save current logged in user as student with name if available
+                    const userData = { 
+                        email: user.email, 
+                        userType: 'student'
+                    };
+                    
+                    // Add name if profile is completed
+                    if (profileCompleted && profileCompleted.fullname) {
+                        userData.name = profileCompleted.fullname;
+                    }
+                    
+                    localStorage.setItem('welsu_currentUser', JSON.stringify(userData));
+                    
+                    btn.textContent = 'Logged in! Redirecting...';
+                    
+                    // If profile not completed, go to personal page. Otherwise, go to student page.
+                    const redirectPage = profileCompleted ? 'student.html' : 'personal.html';
+                    
+                    setTimeout(() => {
+                        window.location.href = redirectPage;
+                    }, 1500);
+                } else {
+                    console.log('Login failed - incorrect password');
+                    alert("Incorrect password! Please check your password and try again.");
+                    setButtonLoading(btn, false);
+                }
+            }, 1500);
+        });
+    }
+});
+
+// Simple function to switch screens
+function showScreen(screenId) {
+    // Hide all screens
+    const screens = document.querySelectorAll('.screen');
+    screens.forEach(s => s.classList.remove('active'));
+    
+    // Show target screen
+    const target = document.getElementById(screenId);
+    if (target) {
+        target.classList.add('active');
+    }
+}

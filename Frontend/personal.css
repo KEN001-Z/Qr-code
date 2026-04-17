@@ -1,0 +1,272 @@
+/* 1. Import Modern Font */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --primary-blue: #3950df;
+    --bg-purple: #eef2ff;
+    --white: #ffffff;
+    --text-dark: #1a1a1a;
+    --text-gray: #7d7d7d;
+    --input-bg: #f8f9ff;
+    --accent-green: #9be661;
+}
+
+/* 2. Page Setup & Background - Responsive */
+body, html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--bg-purple);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+}
+
+/* 3. The Floating Card - Responsive */
+.app-container {
+    width: 100%;
+    max-width: 450px;
+    height: 90vh;
+    max-height: 850px;
+    background: var(--white);
+    border-radius: 25px;
+    padding: 30px 20px;
+    box-sizing: border-box;
+    position: relative;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    margin: 10px;
+}
+
+@media (max-width: 480px) {
+    .app-container {
+        border-radius: 15px;
+        padding: 20px 15px;
+        height: 100vh;
+        max-height: 100vh;
+        margin: 0;
+    }
+}
+
+/* 4. Headers - Responsive */
+.header { 
+    text-align: center; 
+    margin-bottom: 25px; 
+}
+
+h2 { 
+    font-size: 24px; 
+    color: var(--text-dark); 
+    margin: 0; 
+}
+
+@media (max-width: 480px) {
+    h2 {
+        font-size: 20px;
+    }
+}
+
+.subtitle { 
+    font-size: 13px; 
+    color: var(--text-gray); 
+    margin-top: 5px; 
+}
+
+/* 5. Form & Labels - Responsive */
+.profile-form { 
+    display: flex; 
+    flex-direction: column; 
+    gap: 15px;
+    flex: 1;
+}
+
+.form-group { 
+    display: flex; 
+    flex-direction: column; 
+    gap: 6px; 
+}
+
+.form-row { 
+    display: flex; 
+    gap: 12px;
+}
+
+.flex-1 { 
+    flex: 1; 
+}
+
+label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary-blue);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+/* 6. Inputs & Custom Bio Styling - Responsive */
+input, select, textarea {
+    font-family: 'Poppins', sans-serif;
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid #eef0f7;
+    border-radius: 12px;
+    background: var(--input-bg);
+    box-sizing: border-box;
+    font-size: 14px;
+    color: var(--text-dark);
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+@media (max-width: 480px) {
+    input, select, textarea {
+        padding: 12px 14px;
+        font-size: 13px;
+    }
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: var(--primary-blue);
+    background: var(--white);
+    box-shadow: 0 0 0 3px rgba(57, 80, 223, 0.1);
+}
+
+textarea { 
+    line-height: 1.5; 
+    resize: none; 
+}
+
+/* 7. Validation Indicators */
+input:required:invalid, select:required:invalid {
+    border-left: 4px solid #ff4d4d !important;
+}
+
+input:required:valid, select:required:valid {
+    border-left: 4px solid var(--accent-green) !important;
+}
+
+/* 8. The Finish Button - Responsive */
+.btn-finish {
+    width: 100%;
+    padding: 16px;
+    background: var(--primary-blue);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(35, 57, 170, 0.25);
+    transition: all 0.3s ease;
+    margin-top: auto;
+}
+
+@media (max-width: 480px) {
+    .btn-finish {
+        padding: 14px;
+        font-size: 15px;
+    }
+}
+
+.btn-finish:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 25px rgba(35, 57, 170, 0.35);
+}
+
+.btn-finish:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-finish:active {
+    transform: translateY(0);
+}
+
+/* Success Overlay - Responsive */
+#success-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, var(--primary-blue) 0%, #2a3ba8 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    border-radius: 25px;
+    
+    /* Start it off-screen and HIDDEN */
+    transform: translateY(100%); 
+    visibility: hidden; 
+    
+    /* Higher z-index */
+    z-index: 1000; 
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.6s;
+}
+
+/* When visible, show it */
+.overlay-visible {
+    transform: translateY(0) !important;
+    visibility: visible !important;
+}
+
+.check-icon {
+    font-size: 50px;
+    border: 4px solid white;
+    border-radius: 50%;
+    width: 80px;
+    height: 80px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 20px;
+    animation: scaleIn 0.5s ease-out;
+}
+
+#success-overlay h3 {
+    font-size: 24px;
+    margin: 0 0 10px 0;
+    font-weight: 600;
+}
+
+#success-overlay p {
+    font-size: 14px;
+    margin: 0;
+    opacity: 0.9;
+}
+
+@keyframes scaleIn {
+    from {
+        transform: scale(0);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* Responsive fixes for mobile */
+@media (max-width: 480px) {
+    #success-overlay {
+        border-radius: 15px;
+    }
+    
+    .check-icon {
+        width: 70px;
+        height: 70px;
+        font-size: 40px;
+    }
+
+    #success-overlay h3 {
+        font-size: 22px;
+    }
+}

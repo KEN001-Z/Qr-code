@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate QR Code - Attendify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="qr-styles.css">
+    <!-- QR Code Library - Using unpkg CDN (with defer for better timing) -->
+    <script src="https://unpkg.com/qrcode@1.5.3/build/qrcode.min.js" defer></script>
+</head>
+<body>
+
+<div class="qr-container">
+    <!-- Header -->
+    <div class="qr-header">
+        <button class="back-btn" onclick="goBack()">
+            <i class="fas fa-arrow-left"></i> Back
+        </button>
+        <h1>Generate QR Code</h1>
+        <div style="width: 40px;"></div>
+    </div>
+
+    <!-- Admin Info Section -->
+    <div class="admin-info">
+        <div class="info-card">
+            <h2>Session Information</h2>
+            <div class="info-row">
+                <span class="label">Time:</span>
+                <span class="value" id="currentTime">--:--:--</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Session ID:</span>
+                <span class="value code-text" id="sessionId">LOADING...</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Expires In:</span>
+                <span class="value countdown" id="countdown">60s</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Container -->
+    <div class="qr-content">
+        <div class="qr-display">
+            <div id="qrcodeContainer" class="qr-code-box">
+                <div class="qr-loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Generating QR Code...</p>
+                </div>
+            </div>
+            <p class="qr-description">Students can scan this code with their phones</p>
+        </div>
+
+        <!-- Instructions -->
+        <div class="instructions-card">
+            <h3>
+                <i class="fas fa-lightbulb"></i> How It Works
+            </h3>
+            <ol>
+                <li>A new QR code is generated every 60 seconds</li>
+                <li>Share this code with students for attendance check-in</li>
+                <li>Students scan using their phones to mark themselves present</li>
+                <li>Expired codes cannot be scanned (security feature)</li>
+            </ol>
+        </div>
+
+        <!-- Actions -->
+        <div class="qr-actions">
+            <button class="btn btn-primary" onclick="downloadQRCode()">
+                <i class="fas fa-download"></i> Download QR Code
+            </button>
+            <button class="btn btn-secondary" onclick="regenerateQR()">
+                <i class="fas fa-sync-alt"></i> Generate Now
+            </button>
+            <button class="btn btn-outline" onclick="copySessionId()">
+                <i class="fas fa-copy"></i> Copy Session ID
+            </button>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-section">
+            <h3>Today's Stats</h3>
+            <div class="stats-grid">
+                <div class="stat">
+                    <div class="stat-number" id="totalScans">0</div>
+                    <div class="stat-label">Total Scans</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number" id="uniqueStudents">0</div>
+                    <div class="stat-label">Unique Students</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number" id="attendanceRate">0%</div>
+                    <div class="stat-label">Attendance Rate</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number" id="activeSession">ACTIVE</div>
+                    <div class="stat-label">Session Status</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notifications -->
+<div id="toast" class="toast"></div>
+
+<script src="qr-generator.js"></script>
+</body>
+</html>

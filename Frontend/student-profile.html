@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - Attendify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="Home.css">
+    <style>
+        .profile-container {
+            max-width: 800px;
+            margin: 90px auto 40px;
+            padding: 0 20px;
+        }
+
+        .profile-header {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: var(--shadow-md);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: white;
+            margin: 0 auto 20px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .profile-header h1 {
+            font-size: 28px;
+            color: var(--gray-900);
+            margin-bottom: 8px;
+        }
+
+        .profile-header p {
+            color: var(--gray-600);
+            font-size: 14px;
+        }
+
+        .profile-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 25px;
+        }
+
+        .profile-section h2 {
+            font-size: 18px;
+            color: var(--gray-900);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 2px solid var(--gray-100);
+            padding-bottom: 15px;
+        }
+
+        .profile-section h2 i {
+            color: var(--primary-color);
+            font-size: 20px;
+        }
+
+        .profile-field {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 25px;
+        }
+
+        .field-item {
+            border-bottom: 1px solid var(--gray-100);
+            padding-bottom: 15px;
+        }
+
+        .field-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .field-item.full {
+            grid-column: 1 / -1;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray-600);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .field-value {
+            font-size: 16px;
+            color: var(--gray-900);
+            font-weight: 500;
+        }
+
+        .field-value.empty {
+            color: var(--gray-400);
+            font-style: italic;
+        }
+
+        .badge-status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-status.active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-status.inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .info-box {
+            background: #eff6ff;
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: var(--gray-700);
+        }
+
+        .info-box i {
+            color: var(--primary-color);
+            margin-right: 10px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-start;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn-back {
+            padding: 10px 20px;
+            background: var(--gray-100);
+            color: var(--gray-700);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-back:hover {
+            background: var(--gray-200);
+            transform: translateX(-3px);
+        }
+
+        .btn-edit-info {
+            padding: 10px 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-edit-info:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-edit-info:disabled {
+            background: var(--gray-300);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .profile-container {
+                margin: 90px 0 40px;
+            }
+
+            .profile-header {
+                padding: 25px;
+            }
+
+            .profile-header h1 {
+                font-size: 22px;
+            }
+
+            .profile-section {
+                padding: 20px;
+            }
+
+            .profile-field {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn-back,
+            .btn-edit-info {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar Navigation -->
+<div id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+        <i class="fas fa-times close-btn" onclick="toggleMenu()"></i>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="Home.html" class="nav-link">
+            <i class="fas fa-chart-line"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="#students" class="nav-link">
+            <i class="fas fa-users"></i>
+            <span>Students</span>
+        </a>
+        <a href="#attendance" class="nav-link">
+            <i class="fas fa-clipboard-check"></i>
+            <span>Attendance</span>
+        </a>
+        <a href="#activities" class="nav-link">
+            <i class="fas fa-bell"></i>
+            <span>Activities</span>
+        </a>
+    </nav>
+</div>
+
+<!-- Top Navigation Bar -->
+<div class="topbar">
+    <div class="topbar-left">
+        <span class="menu-btn" onclick="toggleMenu()">
+            <i class="fas fa-bars"></i>
+        </span>
+        <div class="logo">
+            <i class="fas fa-qrcode"></i>
+            <span>Attendify</span>
+        </div>
+    </div>
+    <div class="topbar-right">
+        <button class="notification-btn">
+            <i class="fas fa-bell"></i>
+            <span class="notification-badge">3</span>
+        </button>
+        <div class="user-profile" onclick="toggleUserMenu()">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232563eb'%3E%3Ccircle cx='12' cy='10' r='4'/%3E%3Cpath d='M4 20c0-4 3.6-7 8-7s8 3 8 7'/%3E%3C/svg%3E" alt="User" class="user-avatar">
+            <span class="user-name" id="userNameDisplay">Profile</span>
+            <span class="user-badge" id="userBadge">STUDENT</span>
+        </div>
+        <div class="user-menu" id="userMenu">
+            <a href="student-profile.html" class="menu-item">
+                <i class="fas fa-user"></i> Profile
+            </a>
+            <a href="student-settings.html" class="menu-item">
+                <i class="fas fa-cog"></i> Settings
+            </a>
+            <button class="menu-item" onclick="logoutUser()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="profile-container">
+    <div class="profile-header">
+        <div class="profile-avatar">
+            <i class="fas fa-user"></i>
+        </div>
+        <h1 id="studentName">Student Name</h1>
+        <p id="studentEmail">student@example.com</p>
+    </div>
+
+    <!-- Personal Information Section -->
+    <div class="profile-section">
+        <h2>
+            <i class="fas fa-id-card"></i>
+            Personal Information
+        </h2>
+        <div class="profile-field">
+            <div class="field-item">
+                <span class="field-label">Full Name</span>
+                <span class="field-value" id="fullName">-</span>
+            </div>
+            <div class="field-item">
+                <span class="field-label">Email Address</span>
+                <span class="field-value" id="email">-</span>
+            </div>
+            <div class="field-item">
+                <span class="field-label">Student ID</span>
+                <span class="field-value" id="studentId">-</span>
+            </div>
+            <div class="field-item">
+                <span class="field-label">Matric Number</span>
+                <span class="field-value" id="matricNumber">-</span>
+            </div>
+            <div class="field-item">
+                <span class="field-label">Date of Birth</span>
+                <span class="field-value" id="dob">-</span>
+            </div>
+            <div class="field-item">
+                <span class="field-label">Gender</span>
+                <span class="field-value" id="gender">-</span>
+            </div>
+            <div class="field-item full">
+                <span class="field-label">Phone Number</span>
+                <span class="field-value" id="phone">-</span>
+            </div>
+            <div class="field-item full">
+                <span class="field-label">Address</span>
+                <span class="field-value" id="address">-</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Academic Information Section -->
+    <div class="profile-section">
+        <h2>
+            <i class="fas fa-graduation-cap"></i>
+            Academic Information
+        </h2>
+        <div class="profile-field">
+            <div class="field-item">
+                <span class="field-label">Department</span>
+                <span class="field-value" id="department">-</span>
+            </div>
+            <div class="field-item">
+                <span class="field-label">Level/Year</span>
+                <span class="field-value" id="level">-</span>
+            </div>
+            <div class="field-item">
+                <span class="field-label">Enrollment Status</span>
+                <span class="field-value" id="enrollmentStatus">-</span>
+            </div>
+            <div class="field-item">
+                <span class="field-label">Date Enrolled</span>
+                <span class="field-value" id="enrolledDate">-</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account Information Section -->
+    <div class="profile-section">
+        <h2>
+            <i class="fas fa-lock"></i>
+            Account Information
+        </h2>
+        <div class="profile-field">
+            <div class="field-item">
+                <span class="field-label">Account Status</span>
+                <span class="badge-status active" id="accountStatus">Active</span>
+            </div>
+            <div class="field-item">
+                <span class="field-label">Account Created</span>
+                <span class="field-value" id="createdDate">-</span>
+            </div>
+            <div class="field-item full">
+                <span class="field-label">Last Login</span>
+                <span class="field-value" id="lastLogin">-</span>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <i class="fas fa-info-circle"></i>
+            <strong>Note:</strong> Your profile information is read-only. To update your details, please contact the administration office.
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        <button class="btn-back" onclick="goBack()">
+            <i class="fas fa-arrow-left"></i>
+            Back to Dashboard
+        </button>
+        <button class="btn-edit-info" onclick="contactAdmin()" title="Use the messaging system to request profile updates">
+            <i class="fas fa-envelope"></i>
+            Contact Admin
+        </button>
+    </div>
+</div>
+
+<script>
+// ===== LOAD THEME FROM LOCALSTORAGE =====
+function loadTheme() {
+    const settings = JSON.parse(localStorage.getItem('student_settings') || '{}');
+    const savedTheme = settings.theme || 'light';
+    applyTheme(savedTheme);
+}
+
+// ===== APPLY THEME =====
+function applyTheme(theme) {
+    if (theme === 'dark') {
+        document.documentElement.style.colorScheme = 'dark';
+        document.body.classList.add('dark-theme');
+    } else if (theme === 'light') {
+        document.documentElement.style.colorScheme = 'light';
+        document.body.classList.remove('dark-theme');
+    } else if (theme === 'auto') {
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.style.colorScheme = 'dark';
+            document.body.classList.add('dark-theme');
+        } else {
+            document.documentElement.style.colorScheme = 'light';
+            document.body.classList.remove('dark-theme');
+        }
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Load saved theme first
+    loadTheme();
+    
+    // Verify user is logged in
+    const currentUser = JSON.parse(localStorage.getItem('welsu_currentUser') || '{}');
+    
+    if (!currentUser.email) {
+        alert('You must be logged in to view this page');
+        window.location.href = 'index.html';
+        return;
+    }
+
+    // Load user profile data
+    loadProfileData(currentUser);
+    updateTopbar(currentUser);
+});
+
+function loadProfileData(currentUser) {
+    // Get user profiles from localStorage
+    const userProfiles = JSON.parse(localStorage.getItem('welsu_profiles') || '{}');
+    const studentEmail = currentUser.email.toLowerCase();
+    const profile = userProfiles[studentEmail] || {};
+
+    // Set header information
+    document.getElementById('studentName').textContent = profile.fullname || 'Student';
+    document.getElementById('studentEmail').textContent = currentUser.email;
+
+    // Set Personal Information
+    document.getElementById('fullName').textContent = profile.fullname || '-';
+    document.getElementById('email').textContent = currentUser.email;
+    document.getElementById('studentId').textContent = profile.studentid || '-';
+    document.getElementById('matricNumber').textContent = profile.matricnumber || '-';
+    document.getElementById('dob').textContent = profile.dob || '-';
+    document.getElementById('gender').textContent = profile.gender || '-';
+    document.getElementById('phone').textContent = profile.phone || '-';
+    document.getElementById('address').textContent = profile.address || '-';
+
+    // Set Academic Information
+    document.getElementById('department').textContent = profile.department || '-';
+    document.getElementById('level').textContent = profile.level || '-';
+    document.getElementById('enrollmentStatus').textContent = profile.enrollmentstatus || 'Active';
+    document.getElementById('enrolledDate').textContent = profile.enrolleddate || '-';
+
+    // Set Account Information
+    const createdDate = new Date(currentUser.registrationDate || new Date()).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    });
+    document.getElementById('createdDate').textContent = createdDate;
+    document.getElementById('lastLogin').textContent = new Date().toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+
+    console.log('✅ Profile data loaded successfully');
+}
+
+function updateTopbar(currentUser) {
+    const userNameDisplay = document.getElementById('userNameDisplay');
+    const userProfiles = JSON.parse(localStorage.getItem('welsu_profiles') || '{}');
+    const profile = userProfiles[currentUser.email.toLowerCase()] || {};
+    
+    userNameDisplay.textContent = profile.fullname || 'Student';
+}
+
+function toggleUserMenu() {
+    const userMenu = document.getElementById('userMenu');
+    userMenu.classList.toggle('active');
+}
+
+function toggleMenu() {
+    const sidebar = document.getElementById('sidebar');
+    sidebar.classList.toggle('active');
+}
+
+function goBack() {
+    window.location.href = 'Home.html';
+}
+
+function contactAdmin() {
+    window.location.href = 'contact-admin.html';
+}
+
+function logoutUser() {
+    if (confirm('Are you sure you want to logout?')) {
+        localStorage.removeItem('welsu_currentUser');
+        window.location.href = 'index.html';
+    }
+}
+
+// Close sidebar when clicking outside
+document.addEventListener('click', function(event) {
+    const sidebar = document.getElementById('sidebar');
+    const menuBtn = document.querySelector('.menu-btn');
+    
+    if (!sidebar.contains(event.target) && !menuBtn.contains(event.target)) {
+        sidebar.classList.remove('active');
+    }
+});
+
+// Close user menu when clicking outside
+document.addEventListener('click', function(event) {
+    const userProfile = document.querySelector('.user-profile');
+    const userMenu = document.getElementById('userMenu');
+    
+    if (!userProfile.contains(event.target) && !userMenu.contains(event.target)) {
+        userMenu.classList.remove('active');
+    }
+});
+</script>
+
+</body>
+</html>
