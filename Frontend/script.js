@@ -34,6 +34,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
+            // Prevent admin account from being created through signup
+            if (email.toLowerCase() === 'admin') {
+                alert('The admin account cannot be created through signup. Please use the login form with your student credentials.');
+                return;
+            }
+
             if (password !== confirmPassword) {
                 alert('Passwords do not match');
                 return;

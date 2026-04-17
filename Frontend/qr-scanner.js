@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
  */
 function getStudentInfo() {
     try {
-        const currentUser = JSON.parse(localStorage.getItem('welsu_currentUser') || '{}');
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
         const userProfiles = JSON.parse(localStorage.getItem('welsu_profiles') || '{}');
         
         // Get student name from profile or currentUser

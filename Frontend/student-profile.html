@@ -450,7 +450,7 @@ document.addEventListener('DOMContentLoaded', function() {
     loadTheme();
     
     // Verify user is logged in
-    const currentUser = JSON.parse(localStorage.getItem('welsu_currentUser') || '{}');
+    const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
     
     if (!currentUser.email) {
         alert('You must be logged in to view this page');
@@ -535,7 +535,7 @@ function contactAdmin() {
 
 function logoutUser() {
     if (confirm('Are you sure you want to logout?')) {
-        localStorage.removeItem('welsu_currentUser');
+        localStorage.removeItem('currentUser');
         window.location.href = 'index.html';
     }
 }

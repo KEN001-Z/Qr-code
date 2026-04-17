@@ -737,7 +737,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const currentUser = JSON.parse(localStorage.getItem('welsu_currentUser') || '{}');
+    const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
     
     if (!currentUser.email) {
         alert('You must be logged in to access settings');
@@ -1000,7 +1000,7 @@ function deleteAccount() {
         const finalConfirm = confirm('This will permanently delete your account and all associated data. Type "DELETE" to confirm.');
         if (finalConfirm) {
             alert('Account deletion request submitted. You will be redirected to the home page.');
-            localStorage.removeItem('welsu_currentUser');
+            localStorage.removeItem('currentUser');
             window.location.href = 'index.html';
         }
     }
@@ -1018,7 +1018,7 @@ function toggleMenu() {
 
 function logoutUser() {
     if (confirm('Are you sure you want to logout?')) {
-        localStorage.removeItem('welsu_currentUser');
+        localStorage.removeItem('currentUser');
         window.location.href = 'index.html';
     }
 }

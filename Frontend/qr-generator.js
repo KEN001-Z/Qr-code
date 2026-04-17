@@ -143,7 +143,7 @@ function startQRGenerator() {
  */
 function verifyAdminAccess() {
     try {
-        const currentUser = JSON.parse(localStorage.getItem('welsu_currentUser') || '{}');
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
         
         // Check if user is admin
         if (currentUser.email && currentUser.email.toLowerCase() === 'admin' && currentUser.userType === 'admin') {

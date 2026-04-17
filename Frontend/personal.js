@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const submitBtn = document.getElementById('submitBtn');
 
     // Check if user is logged in and verify session is valid
-    const currentUser = JSON.parse(localStorage.getItem('welsu_currentUser'));
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
     
     if (!currentUser || !currentUser.email) {
         alert('You must be logged in to access this page');
@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!userExists) {
         alert('Your session is invalid. Please log in again.');
-        localStorage.removeItem('welsu_currentUser');
+        localStorage.removeItem('currentUser');
         window.location.href = 'index.html';
         throw new Error('User session validation failed');
     }
@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
             submitBtn.textContent = 'Saving Profile...';
 
             // Get current user from localStorage
-            const currentUser = JSON.parse(localStorage.getItem('welsu_currentUser'));
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
             
             if (!currentUser || !currentUser.email) {
                 alert('User session not found. Please sign up again.');
@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 console.log('Profile saved successfully for:', emailKey);
 
                 // Update current user with name
-                localStorage.setItem('welsu_currentUser', JSON.stringify({ 
+                localStorage.setItem('currentUser', JSON.stringify({ 
                     email: currentUser.email,
                     name: fullname,
                     userType: 'student' 

@@ -456,7 +456,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Load saved theme first
     loadTheme();
     
-    const currentUser = JSON.parse(localStorage.getItem('welsu_currentUser') || '{}');
+    const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
     
     if (!currentUser.email || currentUser.email.toLowerCase() !== 'admin' || currentUser.userType !== 'admin') {
         alert('Access denied. Admin only.');
@@ -497,7 +497,7 @@ function editProfile() {
 
 function logoutUser() {
     if (confirm('Are you sure you want to logout?')) {
-        localStorage.removeItem('welsu_currentUser');
+        localStorage.removeItem('currentUser');
         window.location.href = 'index.html';
     }
 }
