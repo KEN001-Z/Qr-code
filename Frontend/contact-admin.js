@@ -241,8 +241,33 @@ function setupFormSubmission() {
             console.log('Form submitted with data:', formData);
 
             // Save to localStorage for demonstration
+            // Get user info from currentUser
+            const userData = localStorage.getItem('currentUser');
+            let userInfo = { name: 'Unknown', email: 'unknown@example.com' };
+            if (userData) {
+                try {
+                    userInfo = JSON.parse(userData);
+                } catch (e) {}
+            }
+
+            // Create complaint object with proper ID
+            const complaint = {
+                id: 'complaint_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+                studentId: formData.studentId,
+                studentName: formData.studentName,
+                studentEmail: formData.emailAddress,
+                subject: formData.subject,
+                message: formData.message,
+                category: formData.category,
+                priority: formData.priority,
+                timestamp: new Date().toISOString(),
+                status: 'pending',
+                attachment: formData.attachment
+            };
+
+            // Save to complaints (used by admin)
             const complaints = JSON.parse(localStorage.getItem('complaints') || '[]');
-            complaints.push(formData);
+            complaints.push(complaint);
             localStorage.setItem('complaints', JSON.stringify(complaints));
 
             // Show success message

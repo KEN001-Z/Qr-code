@@ -463,6 +463,6 @@ document.addEventListener('click', function(event) {
 function logoutUser() {
     if (confirm('Are you sure you want to logout?')) {
         localStorage.removeItem('currentUser');
-        window.location.href = 'Home.html';
+        window.location.href = 'index.html';
     }
 }

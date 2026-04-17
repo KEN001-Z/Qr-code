@@ -265,8 +265,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     // Check if user is logged in
-    const currentUser = JSON.parse(localStorage.getItem('welsu_currentUser'));
-    
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+
     if (!currentUser || !currentUser.email) {
         alert('You must be logged in to access this page');
         window.location.href = 'index.html';
@@ -351,7 +351,7 @@ function generateQRCode() {
 
 // ===== LOAD THEME FROM LOCALSTORAGE =====
 function loadTheme() {
-    const currentUser = JSON.parse(localStorage.getItem('welsu_currentUser') || '{}');
+    const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
     const isAdmin = currentUser.email && currentUser.email.toLowerCase() === 'admin' && currentUser.userType === 'admin';
     
     let settings = {};
@@ -386,7 +386,7 @@ function applyTheme(theme) {
 
 // ===== NAVIGATE TO SETTINGS =====
 function goToSettings() {
-    const currentUser = JSON.parse(localStorage.getItem('welsu_currentUser') || '{}');
+    const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
     const isAdmin = currentUser.email && currentUser.email.toLowerCase() === 'admin' && currentUser.userType === 'admin';
     
     if (isAdmin) {
@@ -415,7 +415,7 @@ document.addEventListener('click', function(event) {
 // ===== LOGOUT FUNCTIONALITY =====
 function logoutUser() {
     if (confirm('Are you sure you want to logout?')) {
-        localStorage.removeItem('welsu_currentUser');
+        localStorage.removeItem('currentUser');
         alert('You have been logged out successfully');
         window.location.href = 'index.html';
     }
@@ -491,7 +491,7 @@ function applyTheme(themeName) {
 
 function loadTheme() {
     try {
-        const currentUser = JSON.parse(localStorage.getItem('welsu_currentUser'));
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
         let settings;
         
         if (currentUser && currentUser.userType === 'admin') {

@@ -219,51 +219,7 @@
 
 </main>
 
-<script src="notifications.js"></script>
-<script>
-    // Initialize page
-    document.addEventListener('DOMContentLoaded', function() {
-        initializeNotificationsPage();
-        loadComplaints();
-        loadSentAnnouncements();
-        
-        // Character count for textarea
-        const textarea = document.getElementById('announcementMessage');
-        textarea.addEventListener('input', function() {
-            document.getElementById('charCount').textContent = this.value.length;
-            updateAnnouncementPreview();
-        });
-    });
-
-    // Update announcement preview
-    function updateAnnouncementPreview() {
-        const title = document.getElementById('announcementTitle').value;
-        const message = document.getElementById('announcementMessage').value;
-        const priority = document.getElementById('announcementPriority').value;
-        const preview = document.getElementById('announcementPreview');
-        
-        if (title || message) {
-            preview.innerHTML = `
-                <div class="announcement-card priority-${priority}">
-                    <div class="announcement-badge">${priority.toUpperCase()}</div>
-                    <h3>${title || 'Untitled'}</h3>
-                    <p>${message || 'Message content here...'}</p>
-                    <div class="announcement-meta">
-                        <span><i class="fas fa-clock"></i> Just now</span>
-                        <span><i class="fas fa-users"></i> All Students</span>
-                    </div>
-                </div>
-            `;
-        } else {
-            preview.innerHTML = `
-                <div class="preview-placeholder">
-                    <i class="fas fa-eye-slash"></i>
-                    <p>Your announcement preview will appear here</p>
-                </div>
-            `;
-        }
-    }
-</script>
+<script src="admin-notifications.js"></script>
 
 </body>
 </html>

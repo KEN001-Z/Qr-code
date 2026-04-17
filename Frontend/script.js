@@ -75,18 +75,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 console.log('Account created successfully:', email);
                 
                 // Save current logged in user as student by default
-                localStorage.setItem('welsu_currentUser', JSON.stringify({ 
+                localStorage.setItem('currentUser', JSON.stringify({ 
                     email: email.toLowerCase(),
-                    userType: 'student'
+                    role: 'student',
+                    createdAt: new Date().toISOString()
                 }));
                 
-                // Show success message
-                btn.textContent = 'Account Created! Redirecting...';
-
-                setTimeout(() => {
-                    // New users always go to personal page to complete profile
-                    window.location.href = 'personal.html';
-                }, 1500);
+                alert('Account created successfully! You are now logged in.');
+                setButtonLoading(btn, false);
+                showScreen('student-screen');
             } catch (error) {
                 console.error('Error saving account:', error);
                 alert('Error creating account. Please check your browser storage settings.');
@@ -131,7 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (email.toLowerCase() === 'admin' && password === 'admin') {
                 console.log('Admin login successful');
                 // Save admin user
-                localStorage.setItem('welsu_currentUser', JSON.stringify({ email: 'admin', userType: 'admin' }));
+                localStorage.setItem('currentUser', JSON.stringify({ email: 'admin', userType: 'admin', name: 'Administrator' }));
                 btn.textContent = 'Admin Logged In! Redirecting...';
 
                 setTimeout(() => {
@@ -172,7 +169,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         userData.name = profileCompleted.fullname;
                     }
                     
-                    localStorage.setItem('welsu_currentUser', JSON.stringify(userData));
+                    localStorage.setItem('currentUser', JSON.stringify(userData));
                     
                     btn.textContent = 'Logged in! Redirecting...';
                     
