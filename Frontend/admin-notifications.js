@@ -27,6 +27,17 @@ function logoutAdmin() {
     }
 }
 
+function logoutUser() {
+    logoutAdmin();
+}
+
+function toggleUserMenu() {
+    const userMenu = document.getElementById('userMenu');
+    if (userMenu) {
+        userMenu.classList.toggle('active');
+    }
+}
+
 function setupSidebar() {
     // Close sidebar on link click (mobile)
     const sidebarLinks = document.querySelectorAll('.sidebar-nav a');
@@ -86,6 +97,18 @@ function loadComplaints() {
 
         // Filter out resolved complaints or keep all based on preference
         const unresolvedComplaints = complaints.filter(c => !c.resolved);
+
+        // Update summary card
+        const complaintsSummary = document.getElementById('complaintsSummary');
+        if (complaintsSummary) {
+            complaintsSummary.textContent = unresolvedComplaints.length;
+        }
+
+        // Update complaint count badge
+        const complaintCount = document.getElementById('complaintCount');
+        if (complaintCount) {
+            complaintCount.textContent = unresolvedComplaints.length;
+        }
 
         if (unresolvedComplaints.length === 0) {
             complaintsList.innerHTML = `
@@ -372,6 +395,18 @@ function loadSentAnnouncements() {
         } catch (error) {
             console.error('Error reading announcements:', error);
             announcements = [];
+        }
+
+        // Update messages summary card
+        const messagesSummary = document.getElementById('messagesSummary');
+        if (messagesSummary) {
+            messagesSummary.textContent = announcements.length;
+        }
+
+        // Update announcement count badge
+        const announcementCount = document.getElementById('announcementCount');
+        if (announcementCount) {
+            announcementCount.textContent = announcements.length;
         }
 
         // Sort by date (newest first)
