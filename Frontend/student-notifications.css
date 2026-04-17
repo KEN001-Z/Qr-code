@@ -1,0 +1,414 @@
+/* ========== STUDENT NOTIFICATION MODAL STYLES ========== */
+
+.notification-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+    display: none;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.notification-modal-backdrop.active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.notification-modal-content {
+    background: white;
+    border-radius: 12px;
+    max-width: 600px;
+    width: 95%;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    animation: slideUp 0.3s ease-out;
+}
+
+.notification-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid var(--gray-100);
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    color: white;
+    border-radius: 12px 12px 0 0;
+}
+
+.notification-modal-header h2 {
+    margin: 0;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.notification-modal-header .close-btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    transition: all 0.3s ease;
+}
+
+.notification-modal-header .close-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: rotate(90deg);
+}
+
+.notification-modal-body {
+    padding: 0;
+}
+
+.announcements-container {
+    max-height: calc(80vh - 120px);
+    overflow-y: auto;
+}
+
+.student-announcement-item {
+    border-bottom: 1px solid var(--gray-100);
+    padding: 20px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border-left: 4px solid transparent;
+}
+
+.student-announcement-item:hover {
+    background: var(--gray-50);
+    border-left-color: var(--primary-color);
+}
+
+.student-announcement-item:last-child {
+    border-bottom: none;
+}
+
+.student-announcement-item.unread {
+    background: rgba(37, 99, 235, 0.03);
+}
+
+.student-announcement-item.priority-normal {
+    border-left-color: var(--primary-color);
+}
+
+.student-announcement-item.priority-important {
+    border-left-color: #ffa94d;
+    background: rgba(255, 169, 77, 0.02);
+}
+
+.student-announcement-item.priority-urgent {
+    border-left-color: #ff6b6b;
+    background: rgba(255, 107, 107, 0.02);
+}
+
+.announcement-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+}
+
+.announcement-item-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin: 0;
+    flex: 1;
+}
+
+.announcement-item-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: white;
+    background: var(--primary-color);
+    margin-left: 10px;
+    flex-shrink: 0;
+}
+
+.announcement-item-badge.important {
+    background: #ffa94d;
+}
+
+.announcement-item-badge.urgent {
+    background: #ff6b6b;
+}
+
+.announcement-item-badge.unread {
+    background: var(--primary-color);
+}
+
+.announcement-item-meta {
+    display: flex;
+    gap: 15px;
+    color: var(--gray-600);
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.announcement-item-meta span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.announcement-item-meta i {
+    color: var(--primary-color);
+}
+
+.announcement-item-preview {
+    color: var(--gray-700);
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* ========== ANNOUNCEMENT DETAIL VIEW ========== */
+
+.announcement-detail {
+    padding: 20px;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.announcement-detail-header {
+    margin-bottom: 25px;
+}
+
+.announcement-detail-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin: 0 0 10px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.announcement-detail-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: white;
+    background: var(--primary-color);
+}
+
+.announcement-detail-badge.important {
+    background: #ffa94d;
+}
+
+.announcement-detail-badge.urgent {
+    background: #ff6b6b;
+}
+
+.announcement-detail-info {
+    display: flex;
+    gap: 20px;
+    color: var(--gray-600);
+    font-size: 13px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--gray-100);
+}
+
+.announcement-detail-info span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.announcement-detail-info i {
+    color: var(--primary-color);
+}
+
+.announcement-detail-message {
+    color: var(--gray-800);
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 25px 0;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+.announcement-detail-footer {
+    display: flex;
+    gap: 10px;
+    padding-top: 15px;
+    border-top: 1px solid var(--gray-100);
+}
+
+.announcement-detail-footer .btn {
+    flex: 1;
+    padding: 10px 16px;
+    border: 1px solid var(--gray-200);
+    background: white;
+    border-radius: 6px;
+    color: var(--primary-color);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.announcement-detail-footer .btn:hover {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.empty-announcements {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    text-align: center;
+}
+
+.empty-announcements i {
+    font-size: 48px;
+    color: var(--gray-300);
+    margin-bottom: 15px;
+}
+
+.empty-announcements p {
+    color: var(--gray-600);
+    font-size: 14px;
+    margin: 0;
+}
+
+/* ========== NOTIFICATION BADGE ON BUTTON ========== */
+
+.notification-btn {
+    position: relative;
+    background: transparent;
+    border: none;
+    color: var(--gray-800);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 0;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+.notification-btn:hover {
+    background: var(--gray-100);
+    color: var(--primary-color);
+}
+
+.notification-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: #ff6b6b;
+    color: white;
+    min-width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    border: 2px solid white;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.notification-badge.hidden {
+    display: none;
+}
+
+/* ========== RESPONSIVE ========== */
+
+@media (max-width: 600px) {
+    .notification-modal-content {
+        width: 100%;
+        max-height: 90vh;
+        border-radius: 12px 12px 0 0;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+    }
+
+    .notification-modal-header {
+        border-radius: 12px 12px 0 0;
+    }
+
+    .announcement-detail {
+        padding: 15px;
+    }
+
+    .announcement-detail-title {
+        font-size: 18px;
+    }
+
+    .announcement-detail-info {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .student-announcement-item {
+        padding: 15px;
+    }
+
+    .announcement-item-header {
+        flex-direction: column;
+    }
+
+    .announcement-item-badge {
+        margin-left: 0;
+        margin-top: 8px;
+        width: fit-content;
+    }
+}
+
+/* ========== ANIMATIONS ========== */
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
