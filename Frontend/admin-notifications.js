@@ -4,10 +4,23 @@ let currentComplaintId = null;
 
 // Initialize admin notifications system on page load
 function initializeAdminNotifications() {
+    console.log('Initializing admin notifications');
     loadComplaints();
     loadSentAnnouncements();
     setupAnnouncementForm();
     setupSidebar();
+    setupNotificationButton();
+    console.log('Admin notifications initialized');
+}
+
+function setupNotificationButton() {
+    const notificationBtn = document.querySelector('.notification-btn');
+    if (notificationBtn) {
+        notificationBtn.addEventListener('click', function() {
+            // Already on notifications page, just reload
+            location.reload();
+        });
+    }
 }
 
 // ========== SIDEBAR MANAGEMENT ==========
@@ -28,13 +41,25 @@ function logoutAdmin() {
 }
 
 function logoutUser() {
-    logoutAdmin();
+    const confirmLogout = confirm('Are you sure you want to log out?');
+    if (confirmLogout) {
+        // Close menu if it exists
+        const userMenu = document.getElementById('userMenu');
+        if (userMenu) {
+            userMenu.classList.remove('active');
+        }
+        localStorage.removeItem('currentUser');
+        window.location.href = 'index.html';
+    }
 }
 
 function toggleUserMenu() {
     const userMenu = document.getElementById('userMenu');
     if (userMenu) {
         userMenu.classList.toggle('active');
+        if (event) {
+            event.stopPropagation();
+        }
     }
 }
 
@@ -56,6 +81,8 @@ function setupSidebar() {
 // ========== TAB MANAGEMENT ==========
 
 function switchTab(tabName) {
+    console.log('Switching to tab:', tabName);
+    
     // Hide all tabs
     const tabs = document.querySelectorAll('.tab-pane');
     tabs.forEach(tab => tab.classList.remove('active'));
@@ -67,15 +94,26 @@ function switchTab(tabName) {
     // Show selected tab
     const selectedTab = document.getElementById(tabName + '-tab');
     if (selectedTab) {
+        console.log('Found tab:', tabName + '-tab');
         selectedTab.classList.add('active');
+    } else {
+        console.error('Tab not found:', tabName + '-tab');
     }
 
-    // Add active class to clicked button
-    event.target.classList.add('active');
+    // Add active class to clicked button - find the button with matching data-tab
+    const activeBtn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+    if (activeBtn) {
+        console.log('Found button for tab:', tabName);
+        activeBtn.classList.add('active');
+    }
 
     // Load appropriate content
     if (tabName === 'sent-announcements') {
         loadSentAnnouncements();
+    } else if (tabName === 'complaints') {
+        loadComplaints();
+    } else if (tabName === 'announcements') {
+        console.log('Announcements tab activated');
     }
 }
 
@@ -262,8 +300,12 @@ function markComplaintResolved() {
 // ========== ANNOUNCEMENT MANAGEMENT ==========
 
 function setupAnnouncementForm() {
+    console.log('Setting up announcement form');
     const form = document.getElementById('announcementForm');
-    if (!form) return;
+    if (!form) {
+        console.error('Announcement form not found');
+        return;
+    }
 
     // Character counter
     const messageField = document.getElementById('announcementMessage');
@@ -291,6 +333,8 @@ function setupAnnouncementForm() {
     if (priorityField) {
         priorityField.addEventListener('change', updateAnnouncementPreview);
     }
+
+    console.log('Announcement form setup complete');
 }
 
 function updateAnnouncementPreview() {
@@ -325,10 +369,23 @@ function updateAnnouncementPreview() {
 
 function sendAnnouncement(event) {
     event.preventDefault();
+    console.log('sendAnnouncement called');
 
-    const title = document.getElementById('announcementTitle').value.trim();
-    const message = document.getElementById('announcementMessage').value.trim();
-    const priority = document.getElementById('announcementPriority').value;
+    const titleInput = document.getElementById('announcementTitle');
+    const messageInput = document.getElementById('announcementMessage');
+    const priorityInput = document.getElementById('announcementPriority');
+
+    if (!titleInput || !messageInput || !priorityInput) {
+        console.error('Form fields not found');
+        alert('Form elements missing. Please refresh the page.');
+        return;
+    }
+
+    const title = titleInput.value.trim();
+    const message = messageInput.value.trim();
+    const priority = priorityInput.value;
+
+    console.log('Title:', title, 'Message:', message, 'Priority:', priority);
 
     if (!title || !message) {
         alert('Please fill in all fields');
@@ -353,6 +410,8 @@ function sendAnnouncement(event) {
             readBy: [] // Track which students have read it
         };
 
+        console.log('Creating announcement:', announcement);
+
         // Save to localStorage
         let announcements = [];
         try {
@@ -366,27 +425,50 @@ function sendAnnouncement(event) {
         announcements.push(announcement);
         localStorage.setItem('adminAnnouncements', JSON.stringify(announcements));
 
+        console.log('Announcement saved. Total announcements:', announcements.length);
+
         // Show success message
         alert('Announcement sent to all students successfully!');
 
         // Reset form
-        document.getElementById('announcementForm').reset();
+        titleInput.value = '';
+        messageInput.value = '';
+        priorityInput.value = 'normal';
         document.getElementById('charCount').textContent = '0';
         updateAnnouncementPreview();
 
-        // Reload sent announcements
-        loadSentAnnouncements();
+        // Update summary card
+        const messagesSummary = document.getElementById('messagesSummary');
+        if (messagesSummary) {
+            messagesSummary.textContent = announcements.length;
+        }
+
+        // Update announcement count badge
+        const announcementCount = document.getElementById('announcementCount');
+        if (announcementCount) {
+            announcementCount.textContent = announcements.length;
+        }
+
+        // Switch to sent announcements tab to show the new announcement
+        console.log('Switching to sent announcements tab');
+        setTimeout(() => {
+            switchTab('sent-announcements');
+        }, 500);
 
     } catch (error) {
         console.error('Error sending announcement:', error);
-        alert('Error sending announcement. Please check your browser storage settings.');
+        alert('Error sending announcement: ' + error.message);
     }
 }
 
 function loadSentAnnouncements() {
     try {
-        const container = document.getElementById('sent-announcements-tab');
-        if (!container) return;
+        console.log('Loading sent announcements');
+        const container = document.getElementById('sentAnnouncementsList');
+        if (!container) {
+            console.error('sentAnnouncementsList container not found');
+            return;
+        }
 
         let announcements = [];
         try {
@@ -396,6 +478,8 @@ function loadSentAnnouncements() {
             console.error('Error reading announcements:', error);
             announcements = [];
         }
+
+        console.log('Total announcements loaded:', announcements.length);
 
         // Update messages summary card
         const messagesSummary = document.getElementById('messagesSummary');
@@ -420,11 +504,6 @@ function loadSentAnnouncements() {
                 </div>
             `;
             return;
-        }
-
-        const announcementCount = document.getElementById('announcementCount');
-        if (announcementCount) {
-            announcementCount.textContent = announcements.length;
         }
 
         const contentHTML = announcements.map(ann => `
@@ -456,7 +535,7 @@ function loadSentAnnouncements() {
 
     } catch (error) {
         console.error('Error loading sent announcements:', error);
-        const container = document.getElementById('sent-announcements-tab');
+        const container = document.getElementById('sentAnnouncementsList');
         if (container) {
             container.innerHTML = `
                 <div class="empty-state">
@@ -475,6 +554,25 @@ function escapeHtml(text) {
     div.textContent = text;
     return div.innerHTML;
 }
+
+// Document click handlers for closing menus
+document.addEventListener('click', function(event) {
+    const sidebar = document.getElementById('sidebar');
+    const menuBtn = document.querySelector('.menu-btn');
+    
+    if (sidebar && menuBtn && !sidebar.contains(event.target) && !menuBtn.contains(event.target)) {
+        sidebar.classList.remove('active');
+    }
+});
+
+document.addEventListener('click', function(event) {
+    const userProfile = document.querySelector('.user-profile');
+    const userMenu = document.getElementById('userMenu');
+    
+    if (userProfile && userMenu && !userProfile.contains(event.target) && !userMenu.contains(event.target)) {
+        userMenu.classList.remove('active');
+    }
+});
 
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', initializeAdminNotifications);

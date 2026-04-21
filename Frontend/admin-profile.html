@@ -485,6 +485,7 @@ function updateTopbar(currentUser) {
 function toggleUserMenu() {
     const userMenu = document.getElementById('userMenu');
     userMenu.classList.toggle('active');
+    event.stopPropagation();
 }
 
 function goBack() {
@@ -497,6 +498,12 @@ function editProfile() {
 
 function logoutUser() {
     if (confirm('Are you sure you want to logout?')) {
+        // Close menu
+        const userMenu = document.getElementById('userMenu');
+        if (userMenu) {
+            userMenu.classList.remove('active');
+        }
+        // Logout
         localStorage.removeItem('currentUser');
         window.location.href = 'index.html';
     }
@@ -517,6 +524,16 @@ document.addEventListener('click', function(event) {
     
     if (!userProfile.contains(event.target) && !userMenu.contains(event.target)) {
         userMenu.classList.remove('active');
+    }
+});
+
+// Notification button handler
+document.addEventListener('DOMContentLoaded', function() {
+    const notificationBtn = document.querySelector('.notification-btn');
+    if (notificationBtn) {
+        notificationBtn.addEventListener('click', function() {
+            window.location.href = 'admin-notifications.html';
+        });
     }
 });
 </script>

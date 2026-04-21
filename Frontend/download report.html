@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Report - Attendify</title>
+
+    <link rel="stylesheet" href="Home.css">
+<link rel="stylesheet" href="download-report.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- For export later -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body>
+
+<!-- TOPBAR (same as your system) -->
+<div class="topbar">
+    <div class="topbar-left">
+        <span class="menu-btn" onclick="toggleMenu()">
+            <i class="fas fa-bars"></i>
+        </span>
+        <div class="logo">
+            <i class="fas fa-qrcode"></i>
+            <span>Attendify</span>
+        </div>
+    </div>
+
+    <div class="topbar-right">
+        <div class="user-profile">
+            <span class="user-name">My Report</span>
+        </div>
+    </div>
+</div>
+
+<!-- SIDEBAR (same style reuse) -->
+<div id="sidebar" class="sidebar">
+    <nav class="sidebar-nav">
+        <a href="Home.html" class="nav-link">
+            <i class="fas fa-chart-line"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <a href="qr-scanner.html" class="nav-link">
+            <i class="fas fa-qrcode"></i>
+            <span>Scan QR</span>
+        </a>
+
+        <a href="#" class="nav-link active">
+            <i class="fas fa-file-alt"></i>
+            <span>My Report</span>
+        </a>
+    </nav>
+</div>
+
+<!-- MAIN -->
+<main class="main-content">
+
+    <section class="stats-container">
+        <h2 class="section-title">My Attendance Report</h2>
+
+        <div class="report-card">
+
+            <div class="report-actions">
+                <button class="btn btn-primary" onclick="downloadCSV()">
+                    <i class="fas fa-download"></i> Download CSV
+                </button>
+
+                <button class="btn btn-primary" onclick="downloadPDF()">
+                    <i class="fas fa-file-pdf"></i> Download PDF
+                </button>
+            </div>
+
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Session ID</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="reportBody">
+                    <!-- JS will load data here -->
+                </tbody>
+            </table>
+
+        </div>
+    </section>
+
+</main>
+
+<script src="report.js"></script>
+</body>
+</html>

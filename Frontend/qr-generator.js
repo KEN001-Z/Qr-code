@@ -289,7 +289,7 @@ function startCountdown() {
         clearInterval(generatorState.countdownInterval);
     }
     
-    let secondsRemaining = 60;
+    let secondsRemaining = 30;
     
     generatorState.countdownInterval = setInterval(() => {
         secondsRemaining--;
