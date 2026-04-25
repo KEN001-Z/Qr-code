@@ -31,7 +31,7 @@ function getOrCreateNotificationModal() {
         // Create modal HTML
         const modalHTML = `
             <div id="notificationModal" class="notification-modal-backdrop">
-                <div class="notification-modal-content">
+                <div class="notification-modal-content" onclick="event.stopPropagation()">
                     <div class="notification-modal-header">
                         <h2><i class="fas fa-bell"></i> Announcements</h2>
                         <button class="close-btn" onclick="closeNotificationModal()">

@@ -2,16 +2,38 @@
 // Initialize user data from localStorage
 function initializeUser() {
     const userData = localStorage.getItem('currentUser');
-    if (userData) {
-        try {
-            const user = JSON.parse(userData);
-            document.getElementById('userNameDisplay').textContent = user.name || 'Student';
-            document.getElementById('studentName').value = user.name || '';
-            document.getElementById('emailAddress').value = user.email || '';
-            document.getElementById('studentId').value = user.studentId || '';
-        } catch (error) {
-            console.log('User data not found, using defaults');
+    if (!userData) {
+        alert('You must be logged in to access this page');
+        window.location.href = 'index.html';
+        return;
+    }
+
+    try {
+        const user = JSON.parse(userData);
+        if (!user.email) {
+            alert('You must be logged in to access this page');
+            window.location.href = 'index.html';
+            return;
         }
+
+        // Check if student access is enabled
+        const adminSettings = JSON.parse(localStorage.getItem('admin_settings') || '{}');
+        const studentAccessEnabled = adminSettings.system?.studentAccessEnabled !== false; // Default to true
+        if (!studentAccessEnabled) {
+            // Show system disabled message instead of redirecting
+            setTimeout(() => {
+                showSystemDisabledModal();
+            }, 500);
+            return; // Still load page but show modal
+        }
+
+        document.getElementById('userNameDisplay').textContent = user.name || 'Student';
+        document.getElementById('studentName').value = user.name || '';
+        document.getElementById('emailAddress').value = user.email || '';
+        document.getElementById('studentId').value = user.studentId || '';
+    } catch (error) {
+        console.log('User data not found, using defaults');
+        window.location.href = 'index.html';
     }
 }
 
@@ -44,8 +66,12 @@ document.addEventListener('click', function(event) {
 // ========== LOGOUT FUNCTION ==========
 function logoutUser() {
     if (confirm('Are you sure you want to logout?')) {
+        const userMenu = document.getElementById('userMenu');
+        if (userMenu) {
+            userMenu.classList.remove('active');
+        }
         localStorage.removeItem('currentUser');
-        window.location.href = 'student.html';
+        window.location.href = 'index.html';
     }
 }
 
@@ -355,4 +381,50 @@ document.addEventListener('keydown', function(event) {
 // ========== PRINT FUNCTIONALITY ==========
 function printComplaint() {
     window.print();
+}
+
+// ========== SYSTEM DISABLED MODAL ==========
+function showSystemDisabledModal() {
+    // Create modal if it doesn't exist
+    let modal = document.getElementById('systemDisabledModal');
+    if (!modal) {
+        const modalHTML = `
+            <div id="systemDisabledModal" class="notification-modal-backdrop" style="z-index: 10000;">
+                <div class="notification-modal-content" onclick="event.stopPropagation()">
+                    <div class="notification-modal-header">
+                        <h2><i class="fas fa-exclamation-triangle" style="color: #f59e0b;"></i> System Access Disabled</h2>
+                    </div>
+                    <div class="notification-modal-body">
+                        <div class="system-disabled-message">
+                            <i class="fas fa-lock" style="font-size: 48px; color: #6b7280; margin-bottom: 20px;"></i>
+                            <h3>System Temporarily Unavailable</h3>
+                            <p>The system has been disabled by the administrator. Please try again later or contact support if you need assistance.</p>
+                            <div class="system-disabled-actions" style="margin-top: 30px;">
+                                <button class="btn btn-secondary" onclick="closeSystemDisabledModal()">OK</button>
+                                <button class="btn btn-primary" onclick="logoutUser()" style="margin-left: 10px;">Logout</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+        modal = document.getElementById('systemDisabledModal');
+
+        // Close modal when clicking outside
+        modal.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeSystemDisabledModal();
+            }
+        });
+    }
+
+    modal.classList.add('active');
+}
+
+function closeSystemDisabledModal() {
+    const modal = document.getElementById('systemDisabledModal');
+    if (modal) {
+        modal.classList.remove('active');
+    }
 }

@@ -6,6 +6,9 @@
     <title>Settings - Attendify</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="Home.css">
+    <!-- Custom Notification System -->
+    <link rel="stylesheet" href="notification-system.css">
+    <script src="notification-system.js"></script>
     <style>
         .settings-container {
             max-width: 900px;
@@ -391,6 +394,7 @@
             }
         }
     </style>
+    <script src="settings-manager.js"></script>
 </head>
 <body>
 
@@ -745,6 +749,17 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
     }
 
+    // Check if student access is enabled
+    const adminSettings = JSON.parse(localStorage.getItem('admin_settings') || '{}');
+    const studentAccessEnabled = adminSettings.system?.studentAccessEnabled !== false; // Default to true
+    if (!studentAccessEnabled) {
+        // Show system disabled message instead of redirecting
+        setTimeout(() => {
+            showSystemDisabledModal();
+        }, 500);
+        return; // Still load settings but show modal
+    }
+
     updateTopbar(currentUser);
     loadSettings();
 });
@@ -1018,6 +1033,10 @@ function toggleMenu() {
 
 function logoutUser() {
     if (confirm('Are you sure you want to logout?')) {
+        const userMenu = document.getElementById('userMenu');
+        if (userMenu) {
+            userMenu.classList.remove('active');
+        }
         localStorage.removeItem('currentUser');
         window.location.href = 'index.html';
     }
@@ -1040,6 +1059,53 @@ document.addEventListener('click', function(event) {
         userMenu.classList.remove('active');
     }
 });
+
+// ===== SYSTEM DISABLED MODAL =====
+function showSystemDisabledModal() {
+    // Create modal if it doesn't exist
+    let modal = document.getElementById('systemDisabledModal');
+    if (!modal) {
+        const modalHTML = `
+            <div id="systemDisabledModal" class="notification-modal-backdrop" style="z-index: 10000;">
+                <div class="notification-modal-content" onclick="event.stopPropagation()">
+                    <div class="notification-modal-header">
+                        <h2><i class="fas fa-exclamation-triangle" style="color: #f59e0b;"></i> System Access Disabled</h2>
+                    </div>
+                    <div class="notification-modal-body">
+                        <div class="system-disabled-message">
+                            <i class="fas fa-lock" style="font-size: 48px; color: #6b7280; margin-bottom: 20px;"></i>
+                            <h3>System Temporarily Unavailable</h3>
+                            <p>The system has been disabled by the administrator. Please try again later or contact support if you need assistance.</p>
+                            <div class="system-disabled-actions" style="margin-top: 30px;">
+                                <button class="btn btn-secondary" onclick="closeSystemDisabledModal()">OK</button>
+                                <button class="btn btn-primary" onclick="logoutUser()" style="margin-left: 10px;">Logout</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+        modal = document.getElementById('systemDisabledModal');
+
+        // Close modal when clicking outside
+        modal.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeSystemDisabledModal();
+            }
+        });
+    }
+
+    modal.classList.add('active');
+}
+
+function closeSystemDisabledModal() {
+    const modal = document.getElementById('systemDisabledModal');
+    if (modal) {
+        modal.classList.remove('active');
+    }
+}
+
 </script>
 
 </body>

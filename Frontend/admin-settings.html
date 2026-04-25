@@ -6,6 +6,9 @@
     <title>Admin Settings - Attendify</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="Home.css">
+    <!-- Custom Notification System -->
+    <link rel="stylesheet" href="notification-system.css">
+    <script src="notification-system.js"></script>
     <style>
         .settings-container {
             max-width: 1000px;
@@ -374,6 +377,7 @@
             }
         }
     </style>
+    <script src="settings-manager.js"></script>
 </head>
 <body>
 
@@ -468,10 +472,10 @@
 
             <div class="setting-item">
                 <div class="setting-label">
-                    <div class="setting-label-title">Maintenance Mode</div>
-                    <div class="setting-label-desc">Put system in maintenance mode</div>
+                    <div class="setting-label-title">Student Access Control</div>
+                    <div class="setting-label-desc">Enable or disable student access to the system (admin access remains available)</div>
                 </div>
-                <button class="toggle-switch" onclick="toggleSetting(this)"></button>
+                <button class="toggle-switch active" onclick="toggleSetting(this)"></button>
             </div>
 
             <div class="setting-item">
@@ -844,36 +848,51 @@
 </div>
 
 <script>
-// ===== LOAD THEME FROM LOCALSTORAGE =====
-function loadTheme() {
-    const settings = JSON.parse(localStorage.getItem('admin_settings') || '{}');
-    const savedTheme = settings.theme || 'light';
-    applyTheme(savedTheme);
-}
-
-// ===== APPLY THEME =====
-function applyTheme(theme) {
-    if (theme === 'dark') {
-        document.documentElement.style.colorScheme = 'dark';
-        document.body.classList.add('dark-theme');
-    } else if (theme === 'light') {
-        document.documentElement.style.colorScheme = 'light';
-        document.body.classList.remove('dark-theme');
-    } else if (theme === 'auto') {
-        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            document.documentElement.style.colorScheme = 'dark';
-            document.body.classList.add('dark-theme');
-        } else {
-            document.documentElement.style.colorScheme = 'light';
-            document.body.classList.remove('dark-theme');
-        }
+// ========== DEFAULT SETTINGS ==========
+const DEFAULT_SETTINGS = {
+    system: {
+        systemName: 'Attendify',
+        systemStatus: true,
+        maintenanceMode: false,
+        qrCodeExpiration: 60
+    },
+    attendance: {
+        classStartTime: '09:00',
+        classEndTime: '17:00',
+        allowLateCheckIn: true,
+        lateCheckInThreshold: 15,
+        requirePhotoVerification: false
+    },
+    security: {
+        enforce2FA: false,
+        passwordExpirationDays: 90,
+        sessionTimeoutMinutes: 30,
+        enableAuditLogging: true,
+        ipWhitelistEnabled: false
+    },
+    users: {
+        allowStudentRegistration: true,
+        emailVerificationRequired: true,
+        autoDeleteInactiveAccounts: 'disabled',
+        defaultUserRole: 'Student'
+    },
+    email: {
+        smtpServer: '',
+        smtpPort: 587,
+        emailAddress: '',
+        useSslTls: true,
+        sendAttendanceReports: false
+    },
+    advanced: {
+        databaseConnectionString: '',
+        apiRateLimit: 1000,
+        enableApiAccess: true,
+        enableDebugMode: false
     }
-}
+};
 
+// ========== INITIALIZE ADMIN SETTINGS ==========
 document.addEventListener('DOMContentLoaded', function() {
-    // Load saved theme first
-    loadTheme();
-    
     const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
     
     if (!currentUser.email || currentUser.email.toLowerCase() !== 'admin' || currentUser.userType !== 'admin') {
@@ -883,12 +902,251 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     updateTopbar(currentUser);
+    loadAllSettings();
+    attachEventListeners();
 });
 
-function updateTopbar(currentUser) {
-    document.getElementById('userNameDisplay').textContent = 'Admin';
+// ========== LOAD ALL SETTINGS FROM LOCALSTORAGE ==========
+function loadAllSettings() {
+    const savedSettings = JSON.parse(localStorage.getItem('admin_settings') || '{}');
+    const settings = Object.assign({}, DEFAULT_SETTINGS, savedSettings);
+    
+    // Load System Settings
+    loadSystemSettings(settings.system);
+    
+    // Load Attendance Settings
+    loadAttendanceSettings(settings.attendance);
+    
+    // Load Security Settings
+    loadSecuritySettings(settings.security);
+    
+    // Load User Settings
+    loadUserSettings(settings.users);
+    
+    // Load Email Settings
+    loadEmailSettings(settings.email);
+    
+    // Load Advanced Settings
+    loadAdvancedSettings(settings.advanced);
 }
 
+// ========== LOAD SYSTEM SETTINGS ==========
+function loadSystemSettings(system) {
+    const systemNameInput = document.querySelector('input[value="Attendify"]');
+    if (systemNameInput) systemNameInput.value = system.systemName;
+    
+    const toggles = document.querySelectorAll('#system .toggle-switch');
+    if (toggles[0]) toggles[0].classList.toggle('active', system.systemStatus);
+    if (toggles[1]) toggles[1].classList.toggle('active', system.maintenanceMode);
+    
+    const qrInput = document.querySelector('#system input[type="number"]');
+    if (qrInput) qrInput.value = system.qrCodeExpiration;
+}
+
+// ========== LOAD ATTENDANCE SETTINGS ==========
+function loadAttendanceSettings(attendance) {
+    const timeInputs = document.querySelectorAll('#attendance input[type="time"]');
+    if (timeInputs[0]) timeInputs[0].value = attendance.classStartTime;
+    if (timeInputs[1]) timeInputs[1].value = attendance.classEndTime;
+    
+    const toggles = document.querySelectorAll('#attendance .toggle-switch');
+    if (toggles[0]) toggles[0].classList.toggle('active', attendance.allowLateCheckIn);
+    if (toggles[1]) toggles[1].classList.toggle('active', attendance.requirePhotoVerification);
+    
+    const numberInputs = document.querySelectorAll('#attendance input[type="number"]');
+    if (numberInputs[0]) numberInputs[0].value = attendance.lateCheckInThreshold;
+}
+
+// ========== LOAD SECURITY SETTINGS ==========
+function loadSecuritySettings(security) {
+    const toggles = document.querySelectorAll('#security .toggle-switch');
+    if (toggles[0]) toggles[0].classList.toggle('active', security.enforce2FA);
+    if (toggles[1]) toggles[1].classList.toggle('active', security.enableAuditLogging);
+    if (toggles[2]) toggles[2].classList.toggle('active', security.ipWhitelistEnabled);
+    
+    const numberInputs = document.querySelectorAll('#security input[type="number"]');
+    if (numberInputs[0]) numberInputs[0].value = security.passwordExpirationDays;
+    if (numberInputs[1]) numberInputs[1].value = security.sessionTimeoutMinutes;
+}
+
+// ========== LOAD USER SETTINGS ==========
+function loadUserSettings(users) {
+    const toggles = document.querySelectorAll('#users .toggle-switch');
+    if (toggles[0]) toggles[0].classList.toggle('active', users.allowStudentRegistration);
+    if (toggles[1]) toggles[1].classList.toggle('active', users.emailVerificationRequired);
+    
+    const selects = document.querySelectorAll('#users .select-control');
+    if (selects[0]) selects[0].value = users.autoDeleteInactiveAccounts;
+    if (selects[1]) selects[1].value = users.defaultUserRole;
+}
+
+// ========== LOAD EMAIL SETTINGS ==========
+function loadEmailSettings(email) {
+    const inputs = document.querySelectorAll('#email input');
+    if (inputs[0]) inputs[0].value = email.smtpServer;
+    if (inputs[1]) inputs[1].value = email.smtpPort;
+    if (inputs[2]) inputs[2].value = email.emailAddress;
+    
+    const toggles = document.querySelectorAll('#email .toggle-switch');
+    if (toggles[0]) toggles[0].classList.toggle('active', email.useSslTls);
+    if (toggles[1]) toggles[1].classList.toggle('active', email.sendAttendanceReports);
+}
+
+// ========== LOAD ADVANCED SETTINGS ==========
+function loadAdvancedSettings(advanced) {
+    const inputs = document.querySelectorAll('#advanced input');
+    if (inputs[0]) inputs[0].value = advanced.databaseConnectionString;
+    if (inputs[1]) inputs[1].value = advanced.apiRateLimit;
+    
+    const toggles = document.querySelectorAll('#advanced .toggle-switch');
+    if (toggles[0]) toggles[0].classList.toggle('active', advanced.enableApiAccess);
+    if (toggles[1]) toggles[1].classList.toggle('active', advanced.enableDebugMode);
+}
+
+// ========== ATTACH EVENT LISTENERS ==========
+function attachEventListeners() {
+    // Auto-save on any change
+    document.querySelectorAll('input, select, .toggle-switch').forEach(element => {
+        if (element.classList.contains('toggle-switch')) {
+            element.addEventListener('click', autoSaveSettings);
+        } else {
+            element.addEventListener('change', autoSaveSettings);
+            element.addEventListener('input', autoSaveSettings);
+        }
+    });
+}
+
+// ========== AUTO-SAVE SETTINGS ==========
+function autoSaveSettings() {
+    const settings = {
+        system: {
+            systemName: document.querySelector('input[value="Attendify"]').value || 'Attendify',
+            systemStatus: document.querySelectorAll('#system .toggle-switch')[0].classList.contains('active'),
+            studentAccessEnabled: document.querySelectorAll('#system .toggle-switch')[1].classList.contains('active'),
+            qrCodeExpiration: parseInt(document.querySelector('#system input[type="number"]').value) || 60
+        },
+        attendance: {
+            classStartTime: document.querySelectorAll('#attendance input[type="time"]')[0].value,
+            classEndTime: document.querySelectorAll('#attendance input[type="time"]')[1].value,
+            allowLateCheckIn: document.querySelectorAll('#attendance .toggle-switch')[0].classList.contains('active'),
+            lateCheckInThreshold: parseInt(document.querySelectorAll('#attendance input[type="number"]')[0].value) || 15,
+            requirePhotoVerification: document.querySelectorAll('#attendance .toggle-switch')[1].classList.contains('active')
+        },
+        security: {
+            enforce2FA: document.querySelectorAll('#security .toggle-switch')[0].classList.contains('active'),
+            passwordExpirationDays: parseInt(document.querySelectorAll('#security input[type="number"]')[0].value) || 90,
+            sessionTimeoutMinutes: parseInt(document.querySelectorAll('#security input[type="number"]')[1].value) || 30,
+            enableAuditLogging: document.querySelectorAll('#security .toggle-switch')[1].classList.contains('active'),
+            ipWhitelistEnabled: document.querySelectorAll('#security .toggle-switch')[2].classList.contains('active')
+        },
+        users: {
+            allowStudentRegistration: document.querySelectorAll('#users .toggle-switch')[0].classList.contains('active'),
+            emailVerificationRequired: document.querySelectorAll('#users .toggle-switch')[1].classList.contains('active'),
+            autoDeleteInactiveAccounts: document.querySelectorAll('#users .select-control')[0].value,
+            defaultUserRole: document.querySelectorAll('#users .select-control')[1].value
+        },
+        email: {
+            smtpServer: document.querySelectorAll('#email input')[0].value,
+            smtpPort: parseInt(document.querySelectorAll('#email input')[1].value) || 587,
+            emailAddress: document.querySelectorAll('#email input')[2].value,
+            useSslTls: document.querySelectorAll('#email .toggle-switch')[0].classList.contains('active'),
+            sendAttendanceReports: document.querySelectorAll('#email .toggle-switch')[1].classList.contains('active')
+        },
+        advanced: {
+            databaseConnectionString: document.querySelectorAll('#advanced input')[0].value,
+            apiRateLimit: parseInt(document.querySelectorAll('#advanced input')[1].value) || 1000,
+            enableApiAccess: document.querySelectorAll('#advanced .toggle-switch')[0].classList.contains('active'),
+            enableDebugMode: document.querySelectorAll('#advanced .toggle-switch')[1].classList.contains('active')
+        },
+        lastModified: new Date().toISOString()
+    };
+    
+    localStorage.setItem('admin_settings', JSON.stringify(settings));
+    console.log('Settings auto-saved:', settings);
+}
+
+// ========== SAVE SETTINGS (Manual Save Button) ==========
+function saveSettings() {
+    autoSaveSettings();
+    alert('✅ Settings saved successfully! Page will reload to apply changes...');
+    setTimeout(() => {
+        location.reload();
+    }, 1500);
+}
+
+// ========== TEST EMAIL ==========
+function testEmail() {
+    const settings = JSON.parse(localStorage.getItem('admin_settings') || '{}');
+    const smtpServer = settings.email?.smtpServer;
+    const emailAddress = settings.email?.emailAddress;
+    
+    if (!smtpServer || !emailAddress) {
+        alert('❌ Please configure SMTP Server and Email Address first.');
+        return;
+    }
+    
+    alert('📧 Test email sent to: ' + emailAddress + '\nCheck your inbox and spam folder.');
+    console.log('Test email sent via', smtpServer);
+}
+
+// ========== MANAGE ADMINS ==========
+function manageAdmins() {
+    alert('👥 Admin management panel will open soon.');
+    console.log('Opening admin management panel');
+}
+
+// ========== BACKUP DATABASE ==========
+function backupDatabase() {
+    const settings = JSON.parse(localStorage.getItem('admin_settings') || '{}');
+    const complaints = JSON.parse(localStorage.getItem('complaints') || '[]');
+    const announcements = JSON.parse(localStorage.getItem('adminAnnouncements') || '[]');
+    const users = JSON.parse(localStorage.getItem('welsu_users') || '[]');
+    
+    const backup = {
+        timestamp: new Date().toISOString(),
+        settings: settings,
+        complaints: complaints,
+        announcements: announcements,
+        users: users
+    };
+    
+    const dataStr = JSON.stringify(backup, null, 2);
+    const dataBlob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(dataBlob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'attendify_backup_' + new Date().getTime() + '.json';
+    link.click();
+    
+    alert('💾 Database backup downloaded successfully!');
+    console.log('Backup created:', backup);
+}
+
+// ========== CLEAR CACHE ==========
+function clearCache() {
+    if (confirm('⚠️ Are you sure you want to clear all cache? This may affect performance temporarily.')) {
+        localStorage.clear();
+        alert('🗑️ Cache cleared successfully. Page will reload...');
+        setTimeout(() => location.reload(), 1000);
+    }
+}
+
+// ========== RESET TO DEFAULT ==========
+function resetToDefault() {
+    if (confirm('⚠️ Reset ALL settings to default? This action cannot be undone!')) {
+        localStorage.removeItem('admin_settings');
+        alert('⚙️ Settings reset to default values. Page will reload...');
+        setTimeout(() => location.reload(), 1000);
+    }
+}
+
+// ========== TOGGLE SETTINGS ==========
+function toggleSetting(element) {
+    element.classList.toggle('active');
+    autoSaveSettings(); // Auto-save when toggled
+}
+
+// ========== TAB SWITCHING ==========
 function switchTab(event, tabName) {
     event.preventDefault();
     
@@ -907,45 +1165,7 @@ function switchTab(event, tabName) {
     event.target.closest('.tab-btn').classList.add('active');
 }
 
-function toggleSetting(element) {
-    element.classList.toggle('active');
-}
-
-function saveSettings() {
-    const adminSettings = JSON.parse(localStorage.getItem('admin_settings') || '{}');
-    
-    // Save settings to localStorage
-    adminSettings.lastModified = new Date().toISOString();
-    localStorage.setItem('admin_settings', JSON.stringify(adminSettings));
-    
-    alert('✅ Settings saved successfully');
-}
-
-function testEmail() {
-    alert('📧 Test email sent. Check your inbox and spam folder.');
-}
-
-function manageAdmins() {
-    alert('Admin management panel coming soon.');
-}
-
-function backupDatabase() {
-    alert('💾 Database backup started. This may take a few minutes.');
-}
-
-function clearCache() {
-    if (confirm('Are you sure you want to clear all cache? This may affect performance temporarily.')) {
-        alert('🗑️ Cache cleared successfully.');
-    }
-}
-
-function resetToDefault() {
-    if (confirm('Reset all advanced settings to default? This action cannot be undone.')) {
-        alert('⚙️ Settings reset to default values.');
-        location.reload();
-    }
-}
-
+// ========== USER MENU ==========
 function toggleUserMenu() {
     const userMenu = document.getElementById('userMenu');
     userMenu.classList.toggle('active');
@@ -953,17 +1173,38 @@ function toggleUserMenu() {
 
 function logoutUser() {
     if (confirm('Are you sure you want to logout?')) {
+        const userMenu = document.getElementById('userMenu');
+        if (userMenu) {
+            userMenu.classList.remove('active');
+        }
         localStorage.removeItem('currentUser');
         window.location.href = 'index.html';
     }
 }
 
+function updateTopbar(currentUser) {
+    document.getElementById('userNameDisplay').textContent = 'Admin';
+}
+
+// ========== CLOSE MENU ON OUTSIDE CLICK ==========
 document.addEventListener('click', function(event) {
     const userProfile = document.querySelector('.user-profile');
     const userMenu = document.getElementById('userMenu');
     
-    if (!userProfile.contains(event.target) && !userMenu.contains(event.target)) {
-        userMenu.classList.remove('active');
+    if (userProfile && userMenu) {
+        if (!userProfile.contains(event.target) && !userMenu.contains(event.target)) {
+            userMenu.classList.remove('active');
+        }
+    }
+});
+
+// ========== NOTIFICATION BUTTON ==========
+document.addEventListener('DOMContentLoaded', function() {
+    const notificationBtn = document.querySelector('.notification-btn');
+    if (notificationBtn) {
+        notificationBtn.addEventListener('click', () => {
+            window.location.href = 'admin-notifications.html';
+        });
     }
 });
 </script>

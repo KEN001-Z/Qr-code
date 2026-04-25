@@ -1,0 +1,477 @@
+/* ========== CUSTOM NOTIFICATION SYSTEM STYLES ========== */
+
+:root {
+    --notification-success-bg: #ecfdf5;
+    --notification-success-border: #6ee7b7;
+    --notification-success-text: #047857;
+    --notification-success-icon: #10b981;
+
+    --notification-error-bg: #fef2f2;
+    --notification-error-border: #fca5a5;
+    --notification-error-text: #dc2626;
+    --notification-error-icon: #ef4444;
+
+    --notification-info-bg: #eff6ff;
+    --notification-info-border: #93c5fd;
+    --notification-info-text: #1e40af;
+    --notification-info-icon: #3b82f6;
+
+    --notification-warning-bg: #fffbeb;
+    --notification-warning-border: #fcd34d;
+    --notification-warning-text: #b45309;
+    --notification-warning-icon: #f59e0b;
+}
+
+/* ========== NOTIFICATION CONTAINER ========== */
+.notification-container {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    z-index: 9999;
+    max-width: 400px;
+    pointer-events: none;
+}
+
+@media (max-width: 768px) {
+    .notification-container {
+        top: 70px;
+        right: 10px;
+        left: 10px;
+        max-width: none;
+    }
+}
+
+/* ========== NOTIFICATION ITEM ========== */
+.notification {
+    display: flex;
+    flex-direction: column;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    margin-bottom: 12px;
+    overflow: hidden;
+    pointer-events: auto;
+    min-width: 300px;
+}
+
+@media (max-width: 480px) {
+    .notification {
+        min-width: auto;
+        width: 100%;
+    }
+}
+
+.notification-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 16px;
+}
+
+.notification-icon {
+    font-size: 20px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    min-width: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.notification-message {
+    flex: 1;
+}
+
+.notification-message p {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    word-break: break-word;
+}
+
+.notification-close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+    padding: 0;
+    margin-left: 8px;
+    opacity: 0.6;
+    transition: opacity 0.2s ease;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.notification-close:hover {
+    opacity: 1;
+}
+
+/* ========== NOTIFICATION TYPES ========== */
+
+/* Success Notification */
+.notification-success {
+    background-color: var(--notification-success-bg);
+    border-left: 4px solid var(--notification-success-border);
+}
+
+.notification-success .notification-icon {
+    color: var(--notification-success-icon);
+}
+
+.notification-success .notification-message p {
+    color: var(--notification-success-text);
+}
+
+.notification-success .notification-close {
+    color: var(--notification-success-text);
+}
+
+.notification-success .notification-progress {
+    background: linear-gradient(90deg, var(--notification-success-border), transparent);
+}
+
+/* Error Notification */
+.notification-error {
+    background-color: var(--notification-error-bg);
+    border-left: 4px solid var(--notification-error-border);
+}
+
+.notification-error .notification-icon {
+    color: var(--notification-error-icon);
+}
+
+.notification-error .notification-message p {
+    color: var(--notification-error-text);
+}
+
+.notification-error .notification-close {
+    color: var(--notification-error-text);
+}
+
+.notification-error .notification-progress {
+    background: linear-gradient(90deg, var(--notification-error-border), transparent);
+}
+
+/* Info Notification */
+.notification-info {
+    background-color: var(--notification-info-bg);
+    border-left: 4px solid var(--notification-info-border);
+}
+
+.notification-info .notification-icon {
+    color: var(--notification-info-icon);
+}
+
+.notification-info .notification-message p {
+    color: var(--notification-info-text);
+}
+
+.notification-info .notification-close {
+    color: var(--notification-info-text);
+}
+
+.notification-info .notification-progress {
+    background: linear-gradient(90deg, var(--notification-info-border), transparent);
+}
+
+/* Warning Notification */
+.notification-warning {
+    background-color: var(--notification-warning-bg);
+    border-left: 4px solid var(--notification-warning-border);
+}
+
+.notification-warning .notification-icon {
+    color: var(--notification-warning-icon);
+}
+
+.notification-warning .notification-message p {
+    color: var(--notification-warning-text);
+}
+
+.notification-warning .notification-close {
+    color: var(--notification-warning-text);
+}
+
+.notification-warning .notification-progress {
+    background: linear-gradient(90deg, var(--notification-warning-border), transparent);
+}
+
+/* ========== PROGRESS BAR ========== */
+.notification-progress {
+    height: 3px;
+    width: 100%;
+    animation: progress-bar-animation var(--notification-duration, 3s) linear forwards;
+}
+
+@keyframes progress-bar-animation {
+    from {
+        width: 100%;
+    }
+    to {
+        width: 0%;
+    }
+}
+
+/* ========== ANIMATIONS ========== */
+.notification-enter {
+    opacity: 0;
+    transform: translateX(400px) rotateZ(5deg);
+    animation: notification-enter-anim 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.notification-show {
+    opacity: 1;
+    transform: translateX(0) rotateZ(0deg);
+}
+
+.notification-exit {
+    opacity: 0;
+    transform: translateX(400px) rotateZ(-5deg);
+    animation: notification-exit-anim 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes notification-enter-anim {
+    from {
+        opacity: 0;
+        transform: translateX(400px) rotateZ(5deg);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0) rotateZ(0deg);
+    }
+}
+
+@keyframes notification-exit-anim {
+    from {
+        opacity: 1;
+        transform: translateX(0) rotateZ(0deg);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(400px) rotateZ(-5deg);
+    }
+}
+
+/* ========== MODAL DIALOGS ========== */
+.notification-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+}
+
+.notification-modal-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0);
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.notification-modal-enter .notification-modal-overlay {
+    background: rgba(0, 0, 0, 0);
+}
+
+.notification-modal-show .notification-modal-overlay {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.notification-modal-content {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    max-width: 450px;
+    width: 90%;
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    transform: scale(0.9) translateY(20px);
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.notification-modal-enter .notification-modal-content {
+    opacity: 0;
+    transform: scale(0.9) translateY(20px);
+}
+
+.notification-modal-show .notification-modal-content {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+}
+
+.notification-modal-exit .notification-modal-content {
+    opacity: 0;
+    transform: scale(0.9) translateY(20px);
+}
+
+/* ========== MODAL HEADER ========== */
+.notification-modal-header {
+    padding: 24px;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.notification-modal-header h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.notification-modal-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #6b7280;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s ease;
+}
+
+.notification-modal-close:hover {
+    color: #111827;
+}
+
+/* ========== MODAL BODY ========== */
+.notification-modal-body {
+    padding: 24px;
+}
+
+.notification-modal-body p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #4b5563;
+}
+
+/* ========== MODAL FOOTER ========== */
+.notification-modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+}
+
+.btn-cancel,
+.btn-confirm {
+    padding: 10px 24px;
+    border-radius: 6px;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-cancel {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+.btn-cancel:hover {
+    background: #e5e7eb;
+}
+
+.btn-confirm {
+    background: #3b82f6;
+    color: white;
+}
+
+.btn-confirm:hover {
+    background: #2563eb;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+.btn-confirm:active {
+    transform: scale(0.98);
+}
+
+/* ========== MOBILE RESPONSIVE ========== */
+@media (max-width: 480px) {
+    .notification-modal-content {
+        max-width: 100%;
+        width: 90%;
+    }
+
+    .notification-modal-header {
+        padding: 20px;
+    }
+
+    .notification-modal-header h2 {
+        font-size: 18px;
+    }
+
+    .notification-modal-body {
+        padding: 20px;
+    }
+
+    .notification-modal-footer {
+        flex-direction: column-reverse;
+        padding: 16px 20px;
+    }
+
+    .btn-cancel,
+    .btn-confirm {
+        width: 100%;
+    }
+}
+
+/* ========== ACCESSIBILITY ========== */
+.notification-close:focus,
+.btn-cancel:focus,
+.btn-confirm:focus {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    .notification,
+    .notification-modal-content,
+    .notification-modal-overlay,
+    .notification-close,
+    .btn-cancel,
+    .btn-confirm {
+        animation: none;
+        transition: none;
+    }
+
+    .notification-enter {
+        opacity: 1;
+        transform: none;
+    }
+
+    .notification-show {
+        opacity: 1;
+        transform: none;
+    }
+
+    .notification-exit {
+        opacity: 0;
+        transform: none;
+    }
+
+    .notification-modal-show .notification-modal-content {
+        opacity: 1;
+        transform: none;
+    }
+}

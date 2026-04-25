@@ -33,24 +33,47 @@ function toggleMenu() {
 }
 
 function logoutAdmin() {
-    const confirmLogout = confirm('Are you sure you want to log out?');
-    if (confirmLogout) {
-        localStorage.removeItem('currentUser');
-        window.location.href = 'index.html';
+    if (!notificationSystem) {
+        const confirmLogout = confirm('Are you sure you want to log out?');
+        if (confirmLogout) {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'index.html';
+        }
+        return;
     }
+    
+    notificationSystem.confirm('Logout', 'Are you sure you want to log out?', 'Logout', 'Cancel').then(confirmed => {
+        if (confirmed) {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'index.html';
+        }
+    });
 }
 
 function logoutUser() {
-    const confirmLogout = confirm('Are you sure you want to log out?');
-    if (confirmLogout) {
-        // Close menu if it exists
-        const userMenu = document.getElementById('userMenu');
-        if (userMenu) {
-            userMenu.classList.remove('active');
+    if (!notificationSystem) {
+        const confirmLogout = confirm('Are you sure you want to log out?');
+        if (confirmLogout) {
+            const userMenu = document.getElementById('userMenu');
+            if (userMenu) {
+                userMenu.classList.remove('active');
+            }
+            localStorage.removeItem('currentUser');
+            window.location.href = 'index.html';
         }
-        localStorage.removeItem('currentUser');
-        window.location.href = 'index.html';
+        return;
     }
+    
+    notificationSystem.confirm('Logout', 'Are you sure you want to log out?', 'Logout', 'Cancel').then(confirmed => {
+        if (confirmed) {
+            const userMenu = document.getElementById('userMenu');
+            if (userMenu) {
+                userMenu.classList.remove('active');
+            }
+            localStorage.removeItem('currentUser');
+            window.location.href = 'index.html';
+        }
+    });
 }
 
 function toggleUserMenu() {
@@ -206,7 +229,11 @@ function openComplaintModal(complaintId) {
 
         const complaint = complaints.find(c => c.id === complaintId);
         if (!complaint) {
-            alert('Complaint not found');
+            if (notificationSystem) {
+                notificationSystem.error('Complaint not found');
+            } else {
+                alert('Complaint not found');
+            }
             return;
         }
 
@@ -248,7 +275,11 @@ function openComplaintModal(complaintId) {
 
     } catch (error) {
         console.error('Error opening complaint modal:', error);
-        alert('Error loading complaint details');
+        if (notificationSystem) {
+            notificationSystem.error('Error loading complaint details');
+        } else {
+            alert('Error loading complaint details');
+        }
     }
 }
 
@@ -262,7 +293,11 @@ function closeComplaintModal() {
 
 function markComplaintResolved() {
     if (!currentComplaintId) {
-        alert('No complaint selected');
+        if (notificationSystem) {
+            notificationSystem.warning('No complaint selected');
+        } else {
+            alert('No complaint selected');
+        }
         return;
     }
 
@@ -278,7 +313,11 @@ function markComplaintResolved() {
 
         const complaintIndex = complaints.findIndex(c => c.id === currentComplaintId);
         if (complaintIndex === -1) {
-            alert('Complaint not found');
+            if (notificationSystem) {
+                notificationSystem.error('Complaint not found');
+            } else {
+                alert('Complaint not found');
+            }
             return;
         }
 
@@ -287,13 +326,21 @@ function markComplaintResolved() {
         complaints[complaintIndex].resolvedBy = localStorage.getItem('adminEmail') || 'Admin';
 
         localStorage.setItem('complaints', JSON.stringify(complaints));
-        alert('Complaint marked as resolved');
+        if (notificationSystem) {
+            notificationSystem.success('Complaint marked as resolved');
+        } else {
+            alert('Complaint marked as resolved');
+        }
         closeComplaintModal();
         loadComplaints();
 
     } catch (error) {
         console.error('Error marking complaint as resolved:', error);
-        alert('Error updating complaint status');
+        if (notificationSystem) {
+            notificationSystem.error('Error updating complaint status');
+        } else {
+            alert('Error updating complaint status');
+        }
     }
 }
 
@@ -377,7 +424,11 @@ function sendAnnouncement(event) {
 
     if (!titleInput || !messageInput || !priorityInput) {
         console.error('Form fields not found');
-        alert('Form elements missing. Please refresh the page.');
+        if (notificationSystem) {
+            notificationSystem.error('Form elements missing. Please refresh the page.');
+        } else {
+            alert('Form elements missing. Please refresh the page.');
+        }
         return;
     }
 
@@ -388,12 +439,20 @@ function sendAnnouncement(event) {
     console.log('Title:', title, 'Message:', message, 'Priority:', priority);
 
     if (!title || !message) {
-        alert('Please fill in all fields');
+        if (notificationSystem) {
+            notificationSystem.warning('Please fill in all fields');
+        } else {
+            alert('Please fill in all fields');
+        }
         return;
     }
 
     if (message.length > 1000) {
-        alert('Message must be 1000 characters or less');
+        if (notificationSystem) {
+            notificationSystem.error('Message must be 1000 characters or less');
+        } else {
+            alert('Message must be 1000 characters or less');
+        }
         return;
     }
 
@@ -428,7 +487,11 @@ function sendAnnouncement(event) {
         console.log('Announcement saved. Total announcements:', announcements.length);
 
         // Show success message
-        alert('Announcement sent to all students successfully!');
+        if (notificationSystem) {
+            notificationSystem.success('Announcement sent to all students successfully!');
+        } else {
+            alert('Announcement sent to all students successfully!');
+        }
 
         // Reset form
         titleInput.value = '';
@@ -457,7 +520,11 @@ function sendAnnouncement(event) {
 
     } catch (error) {
         console.error('Error sending announcement:', error);
-        alert('Error sending announcement: ' + error.message);
+        if (notificationSystem) {
+            notificationSystem.error('Error sending announcement: ' + error.message);
+        } else {
+            alert('Error sending announcement: ' + error.message);
+        }
     }
 }
 

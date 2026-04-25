@@ -7,7 +7,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const currentUser = JSON.parse(localStorage.getItem('currentUser'));
     
     if (!currentUser || !currentUser.email) {
-        alert('You must be logged in to access this page');
+        if (typeof notificationSystem !== 'undefined' && notificationSystem) {
+            notificationSystem.error('You must be logged in to access this page');
+        } else {
+            alert('You must be logged in to access this page');
+        }
         window.location.href = 'index.html';
         throw new Error('User not authenticated');
     }
@@ -17,7 +21,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const userExists = savedUsers.find(u => u.email.toLowerCase() === currentUser.email.toLowerCase());
 
     if (!userExists) {
-        alert('Your session is invalid. Please log in again.');
+        if (typeof notificationSystem !== 'undefined' && notificationSystem) {
+            notificationSystem.error('Your session is invalid. Please log in again.');
+        } else {
+            alert('Your session is invalid. Please log in again.');
+        }
         localStorage.removeItem('currentUser');
         window.location.href = 'index.html';
         throw new Error('User session validation failed');
@@ -47,7 +55,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Validate all fields
             if (!fullname || !dob || !gender || !phone) {
-                alert('Please fill in all required fields');
+                if (typeof notificationSystem !== 'undefined' && notificationSystem) {
+                    notificationSystem.warning('Please fill in all required fields');
+                } else {
+                    alert('Please fill in all required fields');
+                }
                 return;
             }
 
@@ -59,7 +71,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const currentUser = JSON.parse(localStorage.getItem('currentUser'));
             
             if (!currentUser || !currentUser.email) {
-                alert('User session not found. Please sign up again.');
+                if (typeof notificationSystem !== 'undefined' && notificationSystem) {
+                    notificationSystem.error('User session not found. Please sign up again.');
+                } else {
+                    alert('User session not found. Please sign up again.');
+                }
                 window.location.href = 'index.html';
                 return;
             }
@@ -103,14 +119,22 @@ document.addEventListener('DOMContentLoaded', () => {
                     submitBtn.textContent = 'Complete Setup';
                     
                     // Show completion message and redirect to student page
-                    alert('Profile completed successfully! Welcome to Attendify.');
+                    if (typeof notificationSystem !== 'undefined' && notificationSystem) {
+                        notificationSystem.success('Profile completed successfully! Welcome to Attendify.');
+                    } else {
+                        alert('Profile completed successfully! Welcome to Attendify.');
+                    }
                     
                     // Redirect to student page
                     window.location.href = 'student.html';
                 }, 3000);
             } catch (error) {
                 console.error('Error saving profile:', error);
-                alert('Error saving profile. Please try again.');
+                if (typeof notificationSystem !== 'undefined' && notificationSystem) {
+                    notificationSystem.error('Error saving profile. Please try again.');
+                } else {
+                    alert('Error saving profile. Please try again.');
+                }
                 submitBtn.disabled = false;
                 submitBtn.textContent = 'Complete Setup';
             }

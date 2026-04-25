@@ -6,8 +6,13 @@
     <title>Attendify - Smart Attendance Management</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="Home.css">
+    <!-- Custom Notification System -->
+    <link rel="stylesheet" href="notification-system.css">
+    <script src="notification-system.js"></script>
     <!-- QR Code Library -->
     <script src="https://unpkg.com/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <!-- Settings Manager -->
+    <script src="settings-manager.js"></script>
 </head>
 
 <body>
@@ -157,6 +162,10 @@
             <button class="action-btn" id="settingsBtn" onclick="goToSettings()">
                 <i class="fas fa-cog"></i>
                 <span>Settings</span>
+            </button>
+            <button class="action-btn admin-only" id="stuent managementBtn">
+                <i class="fas fa-user"></i>
+                <span>Student Management</span>
             </button>
         </div>
     </section>
@@ -415,6 +424,10 @@ document.addEventListener('click', function(event) {
 // ===== LOGOUT FUNCTIONALITY =====
 function logoutUser() {
     if (confirm('Are you sure you want to logout?')) {
+        const userMenu = document.getElementById('userMenu');
+        if (userMenu) {
+            userMenu.classList.remove('active');
+        }
         localStorage.removeItem('currentUser');
         alert('You have been logged out successfully');
         window.location.href = 'index.html';

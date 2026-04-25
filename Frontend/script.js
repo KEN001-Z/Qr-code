@@ -23,6 +23,16 @@ document.addEventListener('DOMContentLoaded', () => {
         signupForm.addEventListener('submit', (e) => {
             e.preventDefault();
 
+            // Check if registration is allowed
+            if (!SettingsManager.canStudentRegister()) {
+                if (typeof notificationSystem !== 'undefined' && notificationSystem) {
+                    notificationSystem.error('❌ Student registration is currently disabled by the administrator.');
+                } else {
+                    alert('❌ Student registration is currently disabled by the administrator.');
+                }
+                return;
+            }
+
             const btn = document.getElementById('signupBtn') || signupForm.querySelector('button[type="submit"]');
             const email = document.getElementById('s-email').value.trim();
             const password = document.getElementById('s-password').value.trim();
@@ -30,23 +40,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Basic validation
             if (!email || !password || !confirmPassword) {
-                alert('Please fill in all fields');
+                if (typeof notificationSystem !== 'undefined' && notificationSystem) {
+                    notificationSystem.warning('Please fill in all fields');
+                } else {
+                    alert('Please fill in all fields');
+                }
                 return;
             }
 
             // Prevent admin account from being created through signup
             if (email.toLowerCase() === 'admin') {
-                alert('The admin account cannot be created through signup. Please use the login form with your student credentials.');
+                if (typeof notificationSystem !== 'undefined' && notificationSystem) {
+                    notificationSystem.error('The admin account cannot be created through signup. Please use the login form with your student credentials.');
+                } else {
+                    alert('The admin account cannot be created through signup. Please use the login form with your student credentials.');
+                }
                 return;
             }
 
             if (password !== confirmPassword) {
-                alert('Passwords do not match');
+                if (typeof notificationSystem !== 'undefined' && notificationSystem) {
+                    notificationSystem.error('Passwords do not match');
+                } else {
+                    alert('Passwords do not match');
+                }
                 return;
             }
 
             if (password.length < 6) {
-                alert('Password must be at least 6 characters');
+                if (typeof notificationSystem !== 'undefined' && notificationSystem) {
+                    notificationSystem.error('Password must be at least 6 characters');
+                } else {
+                    alert('Password must be at least 6 characters');
+                }
                 return;
             }
 
@@ -59,13 +85,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 users = savedUsers ? JSON.parse(savedUsers) : [];
             } catch (error) {
                 console.error('Error reading users from localStorage:', error);
-                alert('Error accessing storage. Please try again.');
+                if (typeof notificationSystem !== 'undefined' && notificationSystem) {
+                    notificationSystem.error('Error accessing storage. Please try again.');
+                } else {
+                    alert('Error accessing storage. Please try again.');
+                }
                 setButtonLoading(btn, false);
                 return;
             }
 
             if (users.find(u => u.email.toLowerCase() === email.toLowerCase())) {
-                alert('Email already registered. Please log in instead.');
+                if (typeof notificationSystem !== 'undefined' && notificationSystem) {
+                    notificationSystem.warning('Email already registered. Please log in instead.');
+                } else {
+                    alert('Email already registered. Please log in instead.');
+                }
                 setButtonLoading(btn, false);
                 return;
             }
@@ -87,12 +121,20 @@ document.addEventListener('DOMContentLoaded', () => {
                     createdAt: new Date().toISOString()
                 }));
                 
-                alert('Account created successfully! You are now logged in.');
+                if (typeof notificationSystem !== 'undefined' && notificationSystem) {
+                    notificationSystem.success('Account created successfully! You are now logged in.');
+                } else {
+                    alert('Account created successfully! You are now logged in.');
+                }
                 setButtonLoading(btn, false);
                 showScreen('student-screen');
             } catch (error) {
                 console.error('Error saving account:', error);
-                alert('Error creating account. Please check your browser storage settings.');
+                if (typeof notificationSystem !== 'undefined' && notificationSystem) {
+                    notificationSystem.error('Error creating account. Please check your browser storage settings.');
+                } else {
+                    alert('Error creating account. Please check your browser storage settings.');
+                }
                 setButtonLoading(btn, false);
             }
         });
@@ -113,7 +155,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Basic validation
             if (!email || !password) {
-                alert('Please fill in all fields');
+                if (typeof notificationSystem !== 'undefined' && notificationSystem) {
+                    notificationSystem.warning('Please fill in all fields');
+                } else {
+                    alert('Please fill in all fields');
+                }
                 setButtonLoading(btn, false);
                 return;
             }
@@ -125,7 +171,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 console.log('Registered users:', users);
             } catch (error) {
                 console.error('Error reading users:', error);
-                alert('Error accessing storage. Please try again.');
+                if (typeof notificationSystem !== 'undefined' && notificationSystem) {
+                    notificationSystem.error('Error accessing storage. Please try again.');
+                } else {
+                    alert('Error accessing storage. Please try again.');
+                }
                 setButtonLoading(btn, false);
                 return;
             }
@@ -149,7 +199,11 @@ document.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => {
                 if (!emailExists) {
                     console.log('Login failed - email not registered');
-                    alert("Email not found! You don't have an account. Please sign up to create one.");
+                    if (typeof notificationSystem !== 'undefined' && notificationSystem) {
+                        notificationSystem.error("Email not found! You don't have an account. Please sign up to create one.");
+                    } else {
+                        alert("Email not found! You don't have an account. Please sign up to create one.");
+                    }
                     setButtonLoading(btn, false);
                     return;
                 }
@@ -187,7 +241,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     }, 1500);
                 } else {
                     console.log('Login failed - incorrect password');
-                    alert("Incorrect password! Please check your password and try again.");
+                    if (typeof notificationSystem !== 'undefined' && notificationSystem) {
+                        notificationSystem.error("Incorrect password! Please check your password and try again.");
+                    } else {
+                        alert("Incorrect password! Please check your password and try again.");
+                    }
                     setButtonLoading(btn, false);
                 }
             }, 1500);

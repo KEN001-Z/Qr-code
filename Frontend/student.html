@@ -7,6 +7,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="student-styles.css">
     <link rel="stylesheet" href="student-notifications.css">
+    <!-- Custom Notification System -->
+    <link rel="stylesheet" href="notification-system.css">
+    <script src="notification-system.js"></script>
+    <script src="settings-manager.js"></script>
 </head>
 
 <body>
@@ -58,7 +62,7 @@
     <div class="topbar-right">
         <button class="notification-btn">
             <i class="fas fa-bell"></i>
-            <span class="notification-badge">2</span>
+            <span class="notification-badge hidden"></span>
         </button>
         <div class="user-profile" onclick="toggleUserMenu()">
             <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232563eb'%3E%3Ccircle cx='12' cy='10' r='4'/%3E%3Cpath d='M4 20c0-4 3.6-7 8-7s8 3 8 7'/%3E%3C/svg%3E" alt="User" class="user-avatar">
@@ -220,20 +224,8 @@
     <!-- Announcements -->
     <section class="announcements-section">
         <h2 class="section-title">Announcements</h2>
-        <div class="announcements-list">
-            <div class="announcement-card">
-                <div class="announcement-badge">Important</div>
-                <h3>Attendance Policy Update</h3>
-                <p>New attendance policies are in effect from this semester. Please review the updated guidelines.</p>
-                <span class="announcement-date">Posted: 10 Apr 2024</span>
-            </div>
-
-            <div class="announcement-card">
-                <div class="announcement-badge secondary">Notice</div>
-                <h3>Semester Exam Schedule</h3>
-                <p>The final semester exams will be held from May 15 to May 28. Attendance is mandatory.</p>
-                <span class="announcement-date">Posted: 5 Apr 2024</span>
-            </div>
+        <div class="announcements-list" id="announcementsList">
+            <!-- Announcements will be loaded dynamically -->
         </div>
     </section>
 
@@ -293,6 +285,16 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
     }
 
+    // Check if student access is enabled
+    const adminSettings = JSON.parse(localStorage.getItem('admin_settings') || '{}');
+    const studentAccessEnabled = adminSettings.system?.studentAccessEnabled !== false; // Default to true
+    if (!studentAccessEnabled) {
+        // Show system disabled message instead of redirecting
+        setTimeout(() => {
+            showSystemDisabledModal();
+        }, 1000); // Show after page loads
+    }
+
     // Get student's full name from profile
     const userProfiles = JSON.parse(localStorage.getItem('welsu_profiles')) || {};
     const studentProfile = userProfiles[currentUser.email.toLowerCase()];
@@ -308,6 +310,10 @@ document.addEventListener('DOMContentLoaded', function() {
             link.classList.add('active');
         }
     });
+
+    // Initialize student notifications
+    initializeStudentNotifications();
+    loadStudentAnnouncementsSection();
 });
 
 // ===== USER MENU TOGGLE =====
@@ -329,6 +335,10 @@ document.addEventListener('click', function(event) {
 // ===== LOGOUT FUNCTIONALITY =====
 function logoutUser() {
     if (confirm('Are you sure you want to logout?')) {
+        const userMenu = document.getElementById('userMenu');
+        if (userMenu) {
+            userMenu.classList.remove('active');
+        }
         localStorage.removeItem('currentUser');
         alert('You have been logged out successfully');
         window.location.href = 'index.html';
@@ -379,17 +389,136 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 // ===== NOTIFICATION HANDLER =====
 const notificationBtn = document.querySelector('.notification-btn');
 if (notificationBtn) {
-    notificationBtn.addEventListener('click', function() {
-        alert('You have 2 new notifications');
+    notificationBtn.addEventListener('click', function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        setTimeout(() => {
+            openNotificationModal();
+        }, 10);
     });
 }
 
-// ===== CHECK IN BUTTON =====
-const checkInBtn = document.getElementById('checkInBtn');
-if (checkInBtn) {
-    checkInBtn.addEventListener('click', function() {
-        window.location.href = 'qr-scanner.html';
+// ===== SYSTEM DISABLED MODAL =====
+function showSystemDisabledModal() {
+    // Create modal if it doesn't exist
+    let modal = document.getElementById('systemDisabledModal');
+    if (!modal) {
+        const modalHTML = `
+            <div id="systemDisabledModal" class="notification-modal-backdrop" style="z-index: 10000;">
+                <div class="notification-modal-content" onclick="event.stopPropagation()">
+                    <div class="notification-modal-header">
+                        <h2><i class="fas fa-exclamation-triangle" style="color: #f59e0b;"></i> System Access Disabled</h2>
+                    </div>
+                    <div class="notification-modal-body">
+                        <div class="system-disabled-message">
+                            <i class="fas fa-lock" style="font-size: 48px; color: #6b7280; margin-bottom: 20px;"></i>
+                            <h3>System Temporarily Unavailable</h3>
+                            <p>The system has been disabled by the administrator. Please try again later or contact support if you need assistance.</p>
+                            <div class="system-disabled-actions" style="margin-top: 30px;">
+                                <button class="btn btn-secondary" onclick="closeSystemDisabledModal()">OK</button>
+                                <button class="btn btn-primary" onclick="logoutUser()" style="margin-left: 10px;">Logout</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+        modal = document.getElementById('systemDisabledModal');
+
+        // Close modal when clicking outside
+        modal.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeSystemDisabledModal();
+            }
+        });
+    }
+
+    modal.classList.add('active');
+}
+
+function closeSystemDisabledModal() {
+    const modal = document.getElementById('systemDisabledModal');
+    if (modal) {
+        modal.classList.remove('active');
+    }
+}
+
+// ===== LOAD STUDENT ANNOUNCEMENTS =====
+function loadStudentAnnouncementsSection() {
+    const announcementsList = document.getElementById('announcementsList');
+    if (!announcementsList) return;
+
+    const announcements = getAllAnnouncements();
+    const currentUserId = getCurrentUserId();
+
+    if (announcements.length === 0) {
+        announcementsList.innerHTML = `
+            <div class="empty-announcements">
+                <i class="fas fa-megaphone"></i>
+                <p>No announcements yet. Check back later!</p>
+            </div>
+        `;
+        return;
+    }
+
+    // Sort by timestamp (newest first) and take latest 3 for dashboard
+    const recentAnnouncements = announcements
+        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+        .slice(0, 3);
+
+    announcementsList.innerHTML = recentAnnouncements.map(announcement => {
+        const isUnread = !announcement.readBy.includes(currentUserId);
+        const priorityClass = announcement.priority === 'important' ? '' : 'secondary';
+
+        return `
+            <div class="announcement-card ${isUnread ? 'unread' : ''}" onclick="viewAnnouncementDetail('${announcement.id}', '${currentUserId}')">
+                <div class="announcement-badge ${priorityClass}">${announcement.priority}</div>
+                <h3>${escapeHtml(announcement.title)}</h3>
+                <p>${escapeHtml(announcement.message.substring(0, 100))}${announcement.message.length > 100 ? '...' : ''}</p>
+                <span class="announcement-date">Posted: ${formatDate(announcement.timestamp)}</span>
+            </div>
+        `;
+    }).join('');
+}
+
+// Helper functions (copied from student-notifications.js)
+function getAllAnnouncements() {
+    const announcements = localStorage.getItem('adminAnnouncements');
+    return announcements ? JSON.parse(announcements) : [];
+}
+
+function getCurrentUserId() {
+    const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    return currentUser.email || 'unknown';
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function formatDate(timestamp) {
+    const date = new Date(timestamp);
+    return date.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric' 
     });
+}
+
+function viewAnnouncementDetail(announcementId, userId) {
+    // Mark as read and open modal
+    const announcements = getAllAnnouncements();
+    const announcement = announcements.find(a => a.id === announcementId);
+    if (announcement && !announcement.readBy.includes(userId)) {
+        announcement.readBy.push(userId);
+        localStorage.setItem('adminAnnouncements', JSON.stringify(announcements));
+        updateNotificationBadge();
+        loadStudentAnnouncementsSection(); // Refresh the section
+    }
+    openNotificationModal();
 }
 
 // ===== STAT CARDS ANIMATION =====
