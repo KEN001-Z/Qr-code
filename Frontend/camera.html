@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Camera QR Scanner - Attendify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="qr-styles.css">
+    <link rel="stylesheet" href="notification-system.css">
+    <script src="notification-system.js"></script>
+    <script src="settings-manager.js"></script>
+</head>
+<body>
+
+<div class="scanner-container">
+    <div class="scanner-header">
+        <button class="back-btn" onclick="goBack()">
+            <i class="fas fa-arrow-left"></i> Back
+        </button>
+        <h1>Scan QR Code</h1>
+        <button class="torch-btn" id="torchBtn" onclick="toggleTorch()" title="Toggle Flashlight">
+            <i class="fas fa-lightbulb"></i>
+        </button>
+    </div>
+
+    <div class="scanner-content">
+        <div class="video-container">
+            <video id="scannerVideo" playsinline autoplay muted></video>
+            <div class="scan-overlay">
+                <div class="scan-frame">
+                    <div class="corner corner-top-left"></div>
+                    <div class="corner corner-top-right"></div>
+                    <div class="corner corner-bottom-left"></div>
+                    <div class="corner corner-bottom-right"></div>
+                </div>
+            </div>
+            <canvas id="scannerCanvas" style="display: none;"></canvas>
+        </div>
+
+        <div class="scanner-status" id="scannerStatus">
+            <div class="status-content">
+                <div class="status-icon">
+                    <i class="fas fa-camera"></i>
+                </div>
+                <h2>Position QR Code</h2>
+                <p>Hold your device steady and point the camera at the QR code.</p>
+            </div>
+        </div>
+
+        <div class="scanner-instructions">
+            <div class="instruction-card">
+                <i class="fas fa-check-circle"></i>
+                <p>Make sure there is enough light.</p>
+            </div>
+            <div class="instruction-card">
+                <i class="fas fa-qrcode"></i>
+                <p>Keep the QR code fully visible inside the frame.</p>
+            </div>
+            <div class="instruction-card">
+                <i class="fas fa-hand-holding-hand"></i>
+                <p>Hold the camera steady while scanning.</p>
+            </div>
+        </div>
+
+        <div class="manual-entry">
+            <button class="btn btn-link" onclick="toggleManualEntry()">
+                <i class="fas fa-keyboard"></i> Enter Code Manually
+            </button>
+        </div>
+
+        <div id="manualEntryForm" class="manual-form hidden">
+            <h3>Enter Session ID Manually</h3>
+            <div class="form-group">
+                <input type="text" id="manualSessionId" placeholder="ATT-XXXXXX-XXXXXX" maxlength="20">
+                <button class="btn btn-primary" onclick="submitManualEntry()">
+                    <i class="fas fa-check"></i> Submit
+                </button>
+            </div>
+            <button class="btn btn-secondary" onclick="toggleManualEntry()">
+                <i class="fas fa-camera"></i> Back to Camera
+            </button>
+        </div>
+
+        <div id="cameraError" class="error-message hidden">
+            <i class="fas fa-exclamation-circle"></i>
+            <h3>Camera Access Required</h3>
+            <p>Please allow camera access to scan QR codes.</p>
+            <button class="btn btn-primary" onclick="requestCameraPermission()">
+                <i class="fas fa-redo"></i> Retry
+            </button>
+            <button class="btn btn-secondary" onclick="toggleManualEntry()">
+                <i class="fas fa-keyboard"></i> Enter Manually
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="resultModal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="result-icon" id="resultIcon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <h2 id="resultTitle">Attendance Marked!</h2>
+        <p id="resultMessage">Your attendance has been recorded successfully.</p>
+        <div id="resultDetails" class="result-details"></div>
+        <button class="btn btn-primary" onclick="closeResultModal()">
+            <i class="fas fa-arrow-left"></i> Back to Scanner
+        </button>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr/dist/jsQR.js"></script>
+<script src="qr-scanner.js"></script>
+</body>
+</html>
